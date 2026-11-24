@@ -129,7 +129,7 @@ public class GameOptions
         SetTexture(mesh, "_DecalSplat", OcbMicroSplatDecals.decalsTexture);
 
     }
-
+/*
     // Hook our new combo box into the ui workflow
     [HarmonyPatch(typeof(XUiC_OptionsVideo), "Init")]
     public class XUiC_OptionsVideo_Init
@@ -187,6 +187,7 @@ public class GameOptions
             // comboParallaxOpt.Value = PlayerPrefs.GetInt("TerrainParallax") != 0;
         }
     }
+*/
 
     // Patch into function when video settings are set to defaults
     [HarmonyPatch(typeof(GameOptionsManager), "SetGraphicsQuality")]

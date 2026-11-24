@@ -165,12 +165,14 @@ public class MicroSplatTexture
     {
         IsUsedByBiome = true;
         var idx = layer.LayerIndex;
+        Log.Out("  !!!! 2 Mark Layer {0}", idx);
         BiomeLayers.Add(idx);
     }
 
     public void RegisterBiomeUsage(int layer)
     {
         IsUsedByBiome = true;
+        Log.Out("  !!!! 1 Mark Layer {0}", layer);
         BiomeLayers.Add(layer);
     }
 

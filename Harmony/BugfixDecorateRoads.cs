@@ -13,7 +13,7 @@ public class BugfixDecorateRoads
 
     // ####################################################################
     // ####################################################################
-
+    /*
     [HarmonyPatch(typeof(WorldDecoratorPOIFromImage), "DecorateChunkOverlapping")]
     class DecoChunkAddDecoObject2
     {
@@ -166,7 +166,7 @@ public class BugfixDecorateRoads
             return false;
         }
     }
-
+    */
     // ####################################################################
     // ####################################################################
 

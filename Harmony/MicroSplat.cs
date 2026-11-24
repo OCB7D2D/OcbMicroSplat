@@ -49,7 +49,7 @@ public class OcbMicroSplat : IModApi
 
     // Call `HandleWorldChanged` after splatmaps are processed
     [HarmonyPatch(typeof(WorldBiomeProviderFromImage), MethodType.Constructor,
-        new System.Type[] { typeof(string), typeof(WorldBiomes), typeof(int)})]
+        new System.Type[] { typeof(string), typeof(string), typeof(WorldBiomes), typeof(int)})]
     public class WorldBiomeProviderFromImage_Ctor
     {
         public static void Prefix(WorldBiomeProviderFromImage __instance)
@@ -315,6 +315,7 @@ public class OcbMicroSplat : IModApi
         Config.MicroSplatVoxelConfigs.MarkVoxelTextures();
 
         // Mark texture flag `IsUseByBiome` for in-use textures
+        Log.Out("Mark biome layer usages");
         var config = Config.MicroSplatWorldConfig;
         if (config.BiomeLayers.Count == 0) return;
         foreach (MicroSplatBiomeLayer cfg in config.BiomeLayers)

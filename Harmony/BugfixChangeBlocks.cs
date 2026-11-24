@@ -6,7 +6,7 @@ class BugfixChangeBlocks
 
     // ####################################################################
     // ####################################################################
-
+    /*
     [HarmonyPatch(typeof(GameManager), "ChangeBlocks")]
     class GameManagerChangeBlocks
     {
@@ -54,7 +54,7 @@ class BugfixChangeBlocks
                             continue;
                     }
                     bool _isChangeDensity = blockChangeInfo.bChangeDensity;
-                    bool forceDensityChange = blockChangeInfo.bForceDensityChange;
+                    bool forceDensityChange = blockChangeInfo.bForceDensity;
                     sbyte density = chunkCluster.GetDensity(blockChangeInfo.pos);
                     sbyte _density = blockChangeInfo.density;
                     if (!_isChangeDensity)
@@ -187,7 +187,7 @@ class BugfixChangeBlocks
             return false;
         }
     }
-
+    */
     // ####################################################################
     // ####################################################################
 
