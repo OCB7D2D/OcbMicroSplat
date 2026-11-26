@@ -141,23 +141,23 @@
 			<property name="TessDisplacementUpBias" value="0.25"/>
 		</microsplat-texture>
 
-		<!-- freed to be used by other biome layers -->
+		<!-- asphalt road: never blend with biome -->
 		<microsplat-texture name="microsplat4">
 			<property name="BlendWeight" value="1"/>
-			<property name="CurveWeight" value="0.5"/>
+			<property name="CurveWeight" value="0.15"/>
 			<property name="TopSoilVoxel" value="1,1"/>
-			<property name="TopSoilBiome" value="1,0"/>
+			<property name="TopSoilBiome" value="0,0"/>
 			<property name="TessDisplacementOffset" value="-0.05"/>
 			<property name="TessDisplacementStrength" value="0.1"/>
 			<property name="TessDisplacementUpBias" value="0.25"/>
 		</microsplat-texture>
 
-		<!-- freed to be used by other biome layers -->
+		<!-- gravel road: never blend with biome -->
 		<microsplat-texture name="microsplat5">
 			<property name="BlendWeight" value="1"/>
-			<property name="CurveWeight" value="0.5"/>
+			<property name="CurveWeight" value="0.15"/>
 			<property name="TopSoilVoxel" value="1,1"/>
-			<property name="TopSoilBiome" value="1,0"/>
+			<property name="TopSoilBiome" value="0,0"/>
 			<property name="TessDisplacementOffset" value="-0.05"/>
 			<property name="TessDisplacementStrength" value="0.1"/>
 			<property name="TessDisplacementUpBias" value="0.25"/>

@@ -35,11 +35,14 @@ public class MicroSplatRemaps
             case 300: return 18; // OrePotassiumNitrate
             case 316: return 22; // OreLead
             case 438: return 23; // DestroyedStone
+            case 439: return 23; // DestroyedStone
             case 440: return 21; // OreOilDeposit
                                  // case 559: return 19;
                                  // case 560: return 19;
                                  // Original filler has weird square muster
                                  // Probably used in the prefab editor
+            case 569: return 19; // Stone, Bedrock
+            case 570: return 19; // Stone, Bedrock
             case 403: return -1; // Filler
             default:
                 // Log.Out("Unknown Voxel Terrain Texture ID {0}", terrTexID);

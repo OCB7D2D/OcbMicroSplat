@@ -45,9 +45,9 @@ public static class HarmonyMicroSplatVoxels
                 texID < MicroSplatVoxels.VoxelIndexOffsetEnd)
             {
                 // Get regular offset into our voxel config array
-                var vid = texID - MicroSplatVoxels.VoxelIndexOffset;
-                var voxel = OcbMicroSplat.Config.GetVoxelConfig(vid);
-                if (voxel == null) Log.Warning("Found no voxel config for {0}", vid);
+                texID = texID - MicroSplatVoxels.VoxelIndexOffset;
+                var voxel = OcbMicroSplat.Config.GetVoxelConfig(texID);
+                if (voxel == null) Log.Warning("Found no voxel config for {0}", texID);
                 if (voxel == null) return true;
                 if (voxel.textures.Count == 0) {
                     Log.Error("Voxel config must have at least one texture assigned");
@@ -71,7 +71,7 @@ public static class HarmonyMicroSplatVoxels
                 }
                 else
                 {
-                    Log.Out("No config for {0}", name);
+                    Log.Out("No voxel config for {0}", name);
                     _data.uv.y = __state ? 0 : 1;
                     _data.color.g = __state ? 1 : 0;
                 }
@@ -79,25 +79,26 @@ public static class HarmonyMicroSplatVoxels
             }
             else
             {
+                int mainId = texID;
                 // texID comes from `property name="Texture" value="XY"`
-                int index = MicroSplatRemaps.GetMicroSplatIndex(texID);
-                index = MicroSplatRemaps.RemapFromSplat(index);
-                string name = string.Format("microsplat{0}", index);
+                texID = MicroSplatRemaps.GetMicroSplatIndex(texID);
+                texID = MicroSplatRemaps.RemapFromSplat(texID);
+                string name = string.Format("microsplat{0}", texID);
                 var cfg = OcbMicroSplat.Config.GetTextureConfig(name);
                 // if (index < 0) return false; // Show Biome
-                _data.uv.x = index;
+                _data.uv.x = texID;
                 if (cfg != null)
                 {
                     // Show biome if voxel is undamaged (To fade out voxel blending)
                     _data.uv.y = __state ? cfg.TopSoilVoxel.x : cfg.TopSoilVoxel.y;
                     // Set info if voxel is damaged (To fade out biome blending)
-                    _data.color.g = __state ? cfg.TopSoilBiome.x : cfg.TopSoilBiome.y;
+                    _data.color.a = __state ? cfg.TopSoilBiome.x : cfg.TopSoilBiome.y;
                 }
                 else
                 {
-                    Log.Out("No config for {0}", name);
+                    Log.Out("No config for {0} (was {1})", name, mainId);
                     _data.uv.y = __state ? 0 : 1;
-                    _data.color.g = __state ? 1 : 0;
+                    _data.color.a = __state ? 1 : 0;
                 }
                 // Skip regular code
                 return false;
