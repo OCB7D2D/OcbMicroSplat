@@ -134,7 +134,16 @@ public class OcbMicroSplat : IModApi
 
     public float GetPropValue(MicroSplatPropData prop, int x, int y, int channel)
     {
-        return prop.values[y * 32 + x][channel];
+        int width = GetPropDataWidth(prop);
+        return prop.values[y * width + x][channel];
+    }
+
+    private int GetPropDataWidth(MicroSplatPropData prop)
+    {
+        prop.RevisionData();
+        return Mathf.Clamp(
+            prop.values.Length / ExtendPerTextureLookup.PropertyTextureHeight,
+            32, ExtendPerTextureLookup.PropertyTextureWidth);
     }
 
     public float GetPropFloat(MicroSplatPropData prop, int textureIndex, PerTexFloat channel)
@@ -146,7 +155,8 @@ public class OcbMicroSplat : IModApi
 
     public Vector2 GetPropVector2(MicroSplatPropData prop, int x, int y, int channel)
     {
-        Color color = prop.values[y * 32 + x];
+        int width = GetPropDataWidth(prop);
+        Color color = prop.values[y * width + x];
         if (channel == 0) return new Vector2(color.r, color.g);
         else return new Vector2(color.b, color.a);
     }
@@ -161,7 +171,8 @@ public class OcbMicroSplat : IModApi
     public Color GetPropColor(MicroSplatPropData prop, int textureIndex, PerTexFloat channel)
     {
         int num = Mathf.RoundToInt((float)channel * 0.25f);
-        return prop.values[textureIndex * 32 + num];
+        int width = GetPropDataWidth(prop);
+        return prop.values[num * width + textureIndex];
     }
 
     private void RegisterTexID(Block block, int texID)
