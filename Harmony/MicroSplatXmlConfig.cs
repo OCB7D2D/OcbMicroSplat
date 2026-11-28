@@ -4,6 +4,7 @@ using System.Xml.Linq;
 
 public class MicroSplatXmlConfig
 {
+    public const int MaxTextureCount = 88;
 
     // ####################################################################
     // ####################################################################
@@ -120,6 +121,12 @@ public class MicroSplatXmlConfig
         else if (max < 56) max = 56;
         else if (max < 60) max = 60;
         else if (max < 64) max = 64;
+        else if (max < 68) max = 68;
+        else if (max < 72) max = 72;
+        else if (max < 76) max = 76;
+        else if (max < 80) max = 80;
+        else if (max < 84) max = 84;
+        else if (max < MaxTextureCount) max = MaxTextureCount;
         TerrainShaderConfig.MaxTextures = max;
         Log.Out("## Max Shader Textures {0}", max);
     }

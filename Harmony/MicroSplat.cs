@@ -374,7 +374,7 @@ public class OcbMicroSplat : IModApi
                 int slotIdx = GetFreeSlot(occupied, true);
                 // Check if voxel would exceed limit
                 // We may be able to evacuate a biome only
-                if (slotIdx > 63)
+                if (slotIdx >= MicroSplatXmlConfig.MaxTextureCount)
                 {
                     Log.Out("  Trying to evacuate biome only texture");
                     TryToEvacuateBiomeOnlyLayer(occupied, slotIdx);
@@ -422,11 +422,11 @@ public class OcbMicroSplat : IModApi
             voxels = Mathf.Max(voxels, Mathf.Max(23, texture.SlotIdx));
         }
         // Enforce voxel texture slot limit
-        if (voxels > 63)
+        if (voxels >= MicroSplatXmlConfig.MaxTextureCount)
         {
             throw new Exception(string.Format("Exceeded"
                 + " MicroSplat voxel texture count by {0}",
-                voxels - 63));
+                voxels - MicroSplatXmlConfig.MaxTextureCount + 1));
         }
 
         // Process all textures that are registered for in-use
@@ -471,11 +471,11 @@ public class OcbMicroSplat : IModApi
             if (occupied[n]) textures = n;
         textures = Mathf.Max(23, textures);
         // Enforce texture slot limit
-        if (textures > 63)
+        if (textures >= MicroSplatXmlConfig.MaxTextureCount)
         {
             throw new Exception(string.Format("Exceeded"
                 + " MicroSplat texture count by {0}",
-                textures - 63));
+                textures - MicroSplatXmlConfig.MaxTextureCount + 1));
         }
 
         // Update certain configs after all slot ushering is done
@@ -562,7 +562,7 @@ public class OcbMicroSplat : IModApi
             // Keep slot 1 reservered
             // Can't hold voxel info
             if (texture.SlotIdx == 1) continue;
-            if (texture.SlotIdx > 63) continue;
+            if (texture.SlotIdx >= MicroSplatXmlConfig.MaxTextureCount) continue;
             if (texture.IsUsedBySplat) continue;
             if (texture.IsUsedByVoxel) continue;
             // Skip unused vanilla texture slots
