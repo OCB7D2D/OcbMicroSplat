@@ -10,7 +10,7 @@ public class MicroSplatVoxels
     // ####################################################################
 
     public const int VoxelIndexOffset = 42;
-    public const int VoxelIndexOffsetEnd = 61 + 24 + 24;
+    public const int VoxelIndexOffsetEnd = 61 + 24 + 24 + 2;
 
     // ####################################################################
     // ####################################################################

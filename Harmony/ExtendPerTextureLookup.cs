@@ -7,67 +7,37 @@ public class ExtendPerTextureLookup
     public const int PropertyTextureHeight = 32;
     private const int SourceTextureWidth = 32;
 
-    private static int GetTextureWidth()
+    private static void EnsurePropertyData(ref Color[] values)
     {
-        int maxTextures = OcbMicroSplat.Config.TerrainShaderConfig.MaxTextures;
-        if (maxTextures <= 32) return 32;
-        if (maxTextures <= 64) return 64;
-        return PropertyTextureWidth;
-    }
-
-    private static int GetTextureWidthForCount(int textureCount)
-    {
-        if (textureCount <= 32) return 32;
-        if (textureCount <= 64) return 64;
-        return PropertyTextureWidth;
-    }
-
-    private static int GetRequiredWidth(int textureIndex, int storageWidth)
-    {
-        int width = Mathf.Max(storageWidth, GetTextureWidth());
-        if (textureIndex >= 0)
-            width = Mathf.Max(width, GetTextureWidthForCount(textureIndex + 1));
-        return width;
-    }
-
-    private static void EnsurePropertyData(ref Color[] values,
-        ref int storageWidth, int requiredWidth)
-    {
-        int targetWidth = Mathf.Max(storageWidth, requiredWidth);
-        if (values.Length == targetWidth * PropertyTextureHeight
-            && storageWidth == targetWidth)
+        if (values.Length == PropertyTextureWidth * PropertyTextureHeight)
             return;
 
-        int sourceWidth = Mathf.Max(SourceTextureWidth, storageWidth);
-        Color[] expanded = new Color[targetWidth * PropertyTextureHeight];
+        Color[] expanded = new Color[
+            PropertyTextureWidth * PropertyTextureHeight];
         int sourceRows = Mathf.Min(PropertyTextureHeight,
-            values.Length / sourceWidth);
-        int sourceColumns = Mathf.Min(sourceWidth, targetWidth);
+            values.Length / SourceTextureWidth);
         for (int row = 0; row < sourceRows; row++)
         {
-            for (int textureIndex = 0; textureIndex < sourceColumns;
+            for (int textureIndex = 0; textureIndex < SourceTextureWidth;
                 textureIndex++)
             {
-                expanded[row * targetWidth + textureIndex]
-                    = values[row * sourceWidth + textureIndex];
+                expanded[row * PropertyTextureWidth + textureIndex]
+                    = values[row * SourceTextureWidth + textureIndex];
             }
         }
 
         values = expanded;
-        storageWidth = targetWidth;
     }
 
-    private static int GetValueIndex(int textureIndex, int propertyIndex,
-        int storageWidth)
-        => propertyIndex * storageWidth + textureIndex;
+    private static int GetValueIndex(int textureIndex, int propertyIndex)
+        => propertyIndex * PropertyTextureWidth + textureIndex;
 
     [HarmonyPatch(typeof(MicroSplatPropData), "RevisionData")]
     class MicroSplatPropDataRevisionData
     {
-        static bool Prefix(ref Color[] ___values, ref int ___sMaxTextures)
+        static bool Prefix(ref Color[] ___values)
         {
-            EnsurePropertyData(ref ___values, ref ___sMaxTextures,
-                GetRequiredWidth(-1, ___sMaxTextures));
+            EnsurePropertyData(ref ___values);
             return false;
         }
     }
@@ -76,13 +46,11 @@ public class ExtendPerTextureLookup
         new[] { typeof(int), typeof(int) })]
     class MicroSplatPropDataGetValue
     {
-        static bool Prefix(MicroSplatPropData __instance,
-            int __0, int __1, ref Color __result, ref Color[] ___values,
-            ref int ___sMaxTextures)
+        static bool Prefix(int __0, int __1, ref Color __result,
+            ref Color[] ___values)
         {
-            EnsurePropertyData(ref ___values, ref ___sMaxTextures,
-                GetRequiredWidth(__0, ___sMaxTextures));
-            __result = ___values[GetValueIndex(__0, __1, ___sMaxTextures)];
+            EnsurePropertyData(ref ___values);
+            __result = ___values[GetValueIndex(__0, __1)];
             return false;
         }
     }
@@ -92,11 +60,10 @@ public class ExtendPerTextureLookup
     class MicroSplatPropDataSetColor
     {
         static bool Prefix(int __0, int __1, Color __2,
-            ref Color[] ___values, ref int ___sMaxTextures)
+            ref Color[] ___values)
         {
-            EnsurePropertyData(ref ___values, ref ___sMaxTextures,
-                GetRequiredWidth(__0, ___sMaxTextures));
-            ___values[GetValueIndex(__0, __1, ___sMaxTextures)] = __2;
+            EnsurePropertyData(ref ___values);
+            ___values[GetValueIndex(__0, __1)] = __2;
             return false;
         }
     }
@@ -106,11 +73,10 @@ public class ExtendPerTextureLookup
     class MicroSplatPropDataSetFloat
     {
         static bool Prefix(int __0, int __1, int __2, float __3,
-            ref Color[] ___values, ref int ___sMaxTextures)
+            ref Color[] ___values)
         {
-            EnsurePropertyData(ref ___values, ref ___sMaxTextures,
-                GetRequiredWidth(__0, ___sMaxTextures));
-            int index = GetValueIndex(__0, __1, ___sMaxTextures);
+            EnsurePropertyData(ref ___values);
+            int index = GetValueIndex(__0, __1);
             Color value = ___values[index];
             value[__2] = __3;
             ___values[index] = value;
@@ -123,11 +89,10 @@ public class ExtendPerTextureLookup
     class MicroSplatPropDataSetVector2
     {
         static bool Prefix(int __0, int __1, int __2, Vector2 __3,
-            ref Color[] ___values, ref int ___sMaxTextures)
+            ref Color[] ___values)
         {
-            EnsurePropertyData(ref ___values, ref ___sMaxTextures,
-                GetRequiredWidth(__0, ___sMaxTextures));
-            int index = GetValueIndex(__0, __1, ___sMaxTextures);
+            EnsurePropertyData(ref ___values);
+            int index = GetValueIndex(__0, __1);
             Color value = ___values[index];
             if (__2 == 0)
             {
@@ -149,11 +114,10 @@ public class ExtendPerTextureLookup
     {
         static bool Prefix(MicroSplatPropData __instance,
             ref Texture2D ___tex, ref Color[] ___values,
-            ref Texture2D __result, ref int ___sMaxTextures)
+            ref Texture2D __result)
         {
-            EnsurePropertyData(ref ___values, ref ___sMaxTextures,
-                GetRequiredWidth(-1, ___sMaxTextures));
-            int textureWidth = GetTextureWidth();
+            EnsurePropertyData(ref ___values);
+            int textureWidth = PropertyTextureWidth;
             if (___tex == null
                 || ___tex.width != textureWidth
                 || ___tex.height != PropertyTextureHeight)
@@ -183,20 +147,7 @@ public class ExtendPerTextureLookup
                 ___tex.filterMode = FilterMode.Point;
             }
 
-            Color[] pixels = new Color[textureWidth * PropertyTextureHeight];
-            for (int row = 0; row < PropertyTextureHeight; row++)
-            {
-                for (int textureIndex = 0;
-                    textureIndex < textureWidth;
-                    textureIndex++)
-                {
-                    pixels[row * textureWidth + textureIndex]
-                        = ___values[GetValueIndex(textureIndex, row,
-                            ___sMaxTextures)];
-                }
-            }
-
-            ___tex.SetPixels(pixels);
+            ___tex.SetPixels(___values);
             ___tex.Apply();
             __result = ___tex;
             return false;
