@@ -3,12 +3,12 @@ using UnityEngine;
 
 public class ExtendMicroSplatTo128
 {
-    private const int PropertyTextureHeight = 32;
+    private const int PropertyTextureWidth = 32;
     private const int MaxTextureSlots = 128;
     private const int PropertyDataSize
-        = PropertyTextureHeight * MaxTextureSlots;
+        = PropertyTextureWidth * MaxTextureSlots;
 
-    private static int GetPropertyTextureWidth()
+    private static int GetPropertyTextureHeight()
     {
         int maxTextures = OcbMicroSplat.Config.TerrainShaderConfig.MaxTextures;
         if (maxTextures <= 32) return 32;
@@ -48,40 +48,33 @@ public class ExtendMicroSplatTo128
             ref Texture2D __result)
         {
             __instance.RevisionData();
-            int textureWidth = GetPropertyTextureWidth();
+            int textureHeight = GetPropertyTextureHeight();
             if (___tex == null
-                || ___tex.width != textureWidth
-                || ___tex.height != PropertyTextureHeight)
+                || ___tex.width != PropertyTextureWidth
+                || ___tex.height != textureHeight)
             {
                 if (SystemInfo.SupportsTextureFormat(TextureFormat.RGBAFloat))
                 {
-                    ___tex = new Texture2D(textureWidth, PropertyTextureHeight, TextureFormat.RGBAFloat, mipChain: false, linear: true);
+                    ___tex = new Texture2D(PropertyTextureWidth, textureHeight, TextureFormat.RGBAFloat, mipChain: false, linear: true);
                 }
                 else if (SystemInfo.SupportsTextureFormat(TextureFormat.RGBAHalf))
                 {
-                    ___tex = new Texture2D(textureWidth, PropertyTextureHeight, TextureFormat.RGBAHalf, mipChain: false, linear: true);
+                    ___tex = new Texture2D(PropertyTextureWidth, textureHeight, TextureFormat.RGBAHalf, mipChain: false, linear: true);
                 }
                 else
                 {
                     Debug.LogError("Could not create RGBAFloat or RGBAHalf format textures, per texture properties will be clamped to 0-1 range, which will break things");
-                    ___tex = new Texture2D(textureWidth, PropertyTextureHeight, TextureFormat.RGBA32, mipChain: false, linear: true);
+                    ___tex = new Texture2D(PropertyTextureWidth, textureHeight, TextureFormat.RGBA32, mipChain: false, linear: true);
                 }
 
                 ___tex.hideFlags = HideFlags.HideAndDontSave;
                 ___tex.wrapMode = TextureWrapMode.Clamp;
                 ___tex.filterMode = FilterMode.Point;
             }
-            Color[] pixels = new Color[textureWidth * PropertyTextureHeight];
-            for (int textureIndex = 0; textureIndex < textureWidth; textureIndex++)
+            Color[] pixels = new Color[PropertyTextureWidth * textureHeight];
+            for (int i = 0; i < pixels.Length; i++)
             {
-                for (int propertyIndex = 0;
-                    propertyIndex < PropertyTextureHeight;
-                    propertyIndex++)
-                {
-                    // Backing data is texture-major; shader texture indices are on X.
-                    pixels[propertyIndex * textureWidth + textureIndex]
-                        = ___values[textureIndex * PropertyTextureHeight + propertyIndex];
-                }
+                pixels[i] = ___values[i];
             }
             ___tex.SetPixels(pixels);
             ___tex.Apply();
