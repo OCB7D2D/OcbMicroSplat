@@ -113,6 +113,13 @@ public class MicroSplatXmlConfig
         else if (max < 28) max = 28;
         else if (max < 32) max = 32;
         else if (max < 36) max = 36;
+        else if (max < 40) max = 40;
+        else if (max < 44) max = 44;
+        else if (max < 48) max = 48;
+        else if (max < 52) max = 52;
+        else if (max < 56) max = 56;
+        else if (max < 60) max = 60;
+        else if (max < 64) max = 64;
         TerrainShaderConfig.MaxTextures = max;
         Log.Out("## Max Shader Textures {0}", max);
     }

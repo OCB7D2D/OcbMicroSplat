@@ -160,7 +160,7 @@ public static class HarmonyMicroSplatVoxels
             // Called way to early, must do that somewhere else :-/
             if (!OcbMicroSplat.Config.MicroSplatRemapConfig.Mappings
                 .TryGetValue(__result.TerrainTAIndex, out int to)) return;
-            Log.Out("Map {0} terrain texture from #{2} to #{2}",
+            Log.Out("Map {0} terrain texture from #{1} to #{2}",
                 __result.blockName, __result.TerrainTAIndex, to);
             __result.TerrainTAIndex = to;
             // Evacuate for the two freed slots for use by new custom biomes

@@ -333,6 +333,8 @@ public class MicroSplatShader
             case 64: mat.EnableKeyword("_MAX64TEXTURES"); break;
             default: Log.Error("Unknown shader for {0} max textures", MaxTextures); break;
         }
+
+        Log.Out("!!!!!!!!! Enabling shader for {0} textures", MaxTextures);
     }
 
     public void WorldChanged(MeshDescription terrain)

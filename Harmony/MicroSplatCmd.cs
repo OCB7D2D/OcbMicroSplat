@@ -316,7 +316,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
             {
                 case "prop":
                     MicroSplatPropData prop = VoxelMeshTerrain.msPropData;
-                    for (int i = 0; i < 32; i += 1)
+                    for (int i = 0; i < 64; i += 1)
                     {
                         prop.SetValue(i, (PerTexFloat)int.Parse(_params[1]), float.Parse(_params[2]));
                     }

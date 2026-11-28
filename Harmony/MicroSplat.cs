@@ -122,7 +122,7 @@ public class OcbMicroSplat : IModApi
         for (int i = 0; i < occupied.Length; i++)
         {
             if (i == 1 && voxel) continue;
-            // if (i > 31 && voxel) return -1;
+            // if (i > 63 && voxel) return -1;
             if (!occupied[i]) return i;
         }
         throw new Exception(string.Format(
@@ -374,7 +374,7 @@ public class OcbMicroSplat : IModApi
                 int slotIdx = GetFreeSlot(occupied, true);
                 // Check if voxel would exceed limit
                 // We may be able to evacuate a biome only
-                if (slotIdx > 31)
+                if (slotIdx > 63)
                 {
                     Log.Out("  Trying to evacuate biome only texture");
                     TryToEvacuateBiomeOnlyLayer(occupied, slotIdx);
@@ -415,10 +415,11 @@ public class OcbMicroSplat : IModApi
         foreach (var kv in Config.MicroSplatTexturesConfigs.Textures)
         {
             var texture = kv.Value;
+            Log.Out("/////// Consider {0} => {1} {2} at {3} (max {4})", texture.Diffuse, texture.SrcIdx, texture.IsUsedByVoxel, texture.SlotIdx, voxels);
             // Skip all items that have an index
             if (texture.SrcIdx != -1) continue;
             if (!texture.IsUsedByVoxel) continue;
-            voxels = Mathf.Max(23, texture.SlotIdx);
+            voxels = Mathf.Max(voxels, Mathf.Max(23, texture.SlotIdx));
         }
         // Enforce voxel texture slot limit
         if (voxels > 63)
@@ -491,6 +492,8 @@ public class OcbMicroSplat : IModApi
                 foreach (var name in blocks)
                 {
                     var block = Block.GetBlockByName(name);
+                    Log.Out("Found block {0} with index {1}",
+                        block.blockName, block.TerrainTAIndex);
                     block.TerrainTAIndex = kv.Value.SlotIdx;
                 }
             }
@@ -559,7 +562,7 @@ public class OcbMicroSplat : IModApi
             // Keep slot 1 reservered
             // Can't hold voxel info
             if (texture.SlotIdx == 1) continue;
-            if (texture.SlotIdx > 31) continue;
+            if (texture.SlotIdx > 63) continue;
             if (texture.IsUsedBySplat) continue;
             if (texture.IsUsedByVoxel) continue;
             // Skip unused vanilla texture slots
