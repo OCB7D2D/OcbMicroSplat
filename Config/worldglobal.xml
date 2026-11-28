@@ -124,7 +124,8 @@
 			<property name="CurveWeight" value="0.5"/>
 			<!-- render only biome if undamaged -->
 			<property name="TopSoilVoxel" value="0,1"/>
-			<property name="TopSoilBiome" value="1,0"/>
+      <!-- if damaged, still show the biome a bit -->
+			<property name="TopSoilBiome" value="1,0.5"/>
 			<property name="TessDisplacementOffset" value="-0.075"/>
 			<property name="TessDisplacementStrength" value="0.15"/>
 			<property name="TessDisplacementUpBias" value="0.25"/>

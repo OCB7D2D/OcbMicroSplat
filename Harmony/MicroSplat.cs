@@ -421,11 +421,11 @@ public class OcbMicroSplat : IModApi
             voxels = Mathf.Max(23, texture.SlotIdx);
         }
         // Enforce voxel texture slot limit
-        if (voxels > 31)
+        if (voxels > 63)
         {
             throw new Exception(string.Format("Exceeded"
                 + " MicroSplat voxel texture count by {0}",
-                voxels - 31));
+                voxels - 63));
         }
 
         // Process all textures that are registered for in-use

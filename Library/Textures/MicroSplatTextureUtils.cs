@@ -100,6 +100,9 @@ public static class MicroSplatTextureUtils
         }
         else
         {
+            if (src is Texture2DArray arr && arr.depth <= srcidx)
+                Log.Error("Index outside of source texture array:"
+                    + " " + arr.name + "[" + srcidx + "]");
             for (int m = 0; m < dst.mipmapCount; m++) cmds.
                 CopyTexture(src, srcidx, m + offset, dst, dstidx, m);
         }

@@ -147,6 +147,7 @@ public class MicroSplatVoxels
         if (tex is Texture2D texture) value = texture;
         else if (tex is Texture2DArray arr)
         {
+            if (arr.depth <= srcidx) Log.Error("Index outside of source texture array");
             var copy = new Texture2D(arr.width, arr.height, arr.graphicsFormat, arr.mipmapCount,
                 UnityEngine.Experimental.Rendering.TextureCreationFlags.MipChain);
             if (!string.IsNullOrEmpty(name)) copy.name = "custom_" + name;

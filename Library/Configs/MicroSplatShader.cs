@@ -304,24 +304,34 @@ public class MicroSplatShader
         mat.SetVector("_TessParams2", TessParams2);
         // mat.SetVector("_TessParams1", TessParams1);
 
-        // Use conditional keyword for max textures
-        if (MaxTextures == 24)
+        // Disable keyword first that are could be active 
+        if (MaxTextures != 24) mat.DisableKeyword("_MAX24TEXTURES");
+        if (MaxTextures != 28) mat.DisableKeyword("_MAX28TEXTURES");
+        if (MaxTextures != 32) mat.DisableKeyword("_MAX32TEXTURES");
+        if (MaxTextures != 36) mat.DisableKeyword("_MAX36TEXTURES");
+        if (MaxTextures != 40) mat.DisableKeyword("_MAX40TEXTURES");
+        if (MaxTextures != 44) mat.DisableKeyword("_MAX44TEXTURES");
+        if (MaxTextures != 48) mat.DisableKeyword("_MAX48TEXTURES");
+        if (MaxTextures != 52) mat.DisableKeyword("_MAX52TEXTURES");
+        if (MaxTextures != 56) mat.DisableKeyword("_MAX56TEXTURES");
+        if (MaxTextures != 60) mat.DisableKeyword("_MAX60TEXTURES");
+        if (MaxTextures != 64) mat.DisableKeyword("_MAX64TEXTURES");
+
+        // Now enable the actual active keyword
+        switch (MaxTextures)
         {
-            mat.DisableKeyword("_MAX28TEXTURES");
-            mat.DisableKeyword("_MAX32TEXTURES");
-            mat.EnableKeyword("_MAX24TEXTURES");
-        }
-        else if (MaxTextures == 28)
-        {
-            mat.DisableKeyword("_MAX24TEXTURES");
-            mat.DisableKeyword("_MAX32TEXTURES");
-            mat.EnableKeyword("_MAX28TEXTURES");
-        }
-        else if (MaxTextures == 32)
-        {
-            mat.DisableKeyword("_MAX24TEXTURES");
-            mat.DisableKeyword("_MAX28TEXTURES");
-            mat.EnableKeyword("_MAX32TEXTURES");
+            case 24: mat.EnableKeyword("_MAX24TEXTURES"); break;
+            case 28: mat.EnableKeyword("_MAX28TEXTURES"); break;
+            case 32: mat.EnableKeyword("_MAX32TEXTURES"); break;
+            case 36: mat.EnableKeyword("_MAX36TEXTURES"); break;
+            case 40: mat.EnableKeyword("_MAX40TEXTURES"); break;
+            case 44: mat.EnableKeyword("_MAX44TEXTURES"); break;
+            case 48: mat.EnableKeyword("_MAX48TEXTURES"); break;
+            case 52: mat.EnableKeyword("_MAX52TEXTURES"); break;
+            case 56: mat.EnableKeyword("_MAX56TEXTURES"); break;
+            case 60: mat.EnableKeyword("_MAX60TEXTURES"); break;
+            case 64: mat.EnableKeyword("_MAX64TEXTURES"); break;
+            default: Log.Error("Unknown shader for {0} max textures", MaxTextures); break;
         }
     }
 
