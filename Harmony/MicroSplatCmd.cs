@@ -155,6 +155,27 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
 
     private static bool IsEnabled = true;
 
+    private static void SetMaxTextureTier(MeshDescription mesh, string value)
+    {
+        if (!int.TryParse(value, out int tier) || tier < 24 || tier > 88 || tier % 4 != 0)
+        {
+            Log.Warning("Usage: msplat maxtex <24-88, in steps of 4>");
+            return;
+        }
+
+        for (int i = 24; i <= 88; i += 4)
+        {
+            string keyword = "_MAX" + i + "TEXTURES";
+            mesh.material.DisableKeyword(keyword);
+            mesh.materialDistant.DisableKeyword(keyword);
+        }
+
+        string selected = "_MAX" + tier + "TEXTURES";
+        mesh.material.EnableKeyword(selected);
+        mesh.materialDistant.EnableKeyword(selected);
+        Log.Warning("Requested {0} for both terrain materials. The shader bundle must contain this variant; lower tiers may render incorrectly.", selected);
+    }
+
     private static bool HandleTerrainModeKeyword(MeshDescription mesh, string command, string keyword)
     {
         if (command != "kwdon" && command != "kwdoff" && command != "kwdtgl")
@@ -224,6 +245,9 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                         mesh.material.shader);
                     DumpShaderConfig(mesh.material);
                     return;
+                case "maxtex":
+                    Log.Warning("Usage: msplat maxtex <24-88, in steps of 4>");
+                    return;
                 case "layers":
                     if (VoxelMeshTerrain.msProcData is MicroSplatProceduralTextureConfig cfg)
                     {
@@ -292,6 +316,9 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                 return;
             switch (_params[0])
             {
+                case "maxtex":
+                    SetMaxTextureTier(mesh, _params[1]);
+                    return;
                 case "prop":
                     var slot = int.Parse(_params[1]);
 

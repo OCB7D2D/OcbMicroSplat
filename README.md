@@ -101,6 +101,13 @@ packed behavior. The two performance experiment keywords remain independent.
 The updated runtime also supports older shader bundles; a newly exported bundle
 requires the updated runtime.
 
+For performance testing, `msplat maxtex 24` or `msplat maxtex 88` temporarily
+selects a texture tier on both terrain materials. Tiers from 24 to 88 in steps
+of 4 are accepted, but the loaded shader bundle must contain the selected
+variant. A tier below the world's requirements may render incorrectly, and
+reloading the terrain shader restores its configured tier. See the
+[performance notes](PERFORMANCE.md) for benchmark results.
+
 #### First weight determination via road splatmaps
 
 First condition to determine what texture to render is done by sampling
