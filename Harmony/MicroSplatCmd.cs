@@ -155,6 +155,40 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
 
     private static bool IsEnabled = true;
 
+    private static bool HandleTerrainModeKeyword(MeshDescription mesh, string command, string keyword)
+    {
+        if (command != "kwdon" && command != "kwdoff" && command != "kwdtgl")
+            return false;
+
+        bool packed = string.Equals(keyword, "_PACKED_VERTEX7D2D", StringComparison.OrdinalIgnoreCase);
+        bool sparse = string.Equals(keyword, "_SPARSE_VERTEX7D2D", StringComparison.OrdinalIgnoreCase);
+        if (!packed && !sparse)
+        {
+            if ((GameOptions.UsesTerrainVariantModes(mesh.material) ||
+                 GameOptions.UsesTerrainVariantModes(mesh.materialDistant)) &&
+                (string.Equals(keyword, "_VERTEX7D2D", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(keyword, "_DISTANT7D2D", StringComparison.OrdinalIgnoreCase)))
+            {
+                Log.Warning("Terrain shader modes are selected through the packed and sparse keywords");
+                return true;
+            }
+            return false;
+        }
+
+        int mode = GameOptions.GetPackedVertexMode(mesh.material);
+        bool enabled = packed ? mode != 0 : mode == 2;
+        bool enable = command == "kwdon" || (command == "kwdtgl" && !enabled);
+        int requested = packed ? (enable ? Math.Max(mode, 1) : 0)
+            : (enable ? 2 : (mode == 2 ? 1 : mode));
+        if (OcbMicroSplat.Config.RequiresPackedSparse && requested != 2)
+        {
+            Log.Warning("Cannot disable {0}: this world requires packed sparse terrain", keyword);
+            return true;
+        }
+        GameOptions.SetPackedVertexMode(mesh, requested);
+        return true;
+    }
+
     public override void Execute(List<string> _params, CommandSenderInfo _senderInfo)
     {
 
@@ -254,15 +288,8 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
 
         if (_params.Count == 2)
         {
-            if (OcbMicroSplat.Config.RequiresPackedSparse &&
-                (_params[0] == "kwdoff" || (_params[0] == "kwdtgl" &&
-                    mesh.material.IsKeywordEnabled(_params[1]))) &&
-                (string.Equals(_params[1], "_PACKED_VERTEX7D2D", StringComparison.OrdinalIgnoreCase) ||
-                 string.Equals(_params[1], "_SPARSE_VERTEX7D2D", StringComparison.OrdinalIgnoreCase)))
-            {
-                Log.Warning("Cannot disable {0}: this world requires packed sparse terrain", _params[1]);
+            if (HandleTerrainModeKeyword(mesh, _params[0], _params[1]))
                 return;
-            }
             switch (_params[0])
             {
                 case "prop":

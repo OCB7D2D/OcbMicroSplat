@@ -93,6 +93,14 @@ configurations; those IDs are separate from shader texture slots. Loading
 fails if the reserved range is already used by the terrain atlas or blocks.
 The game's procedural biome layer limit is separate.
 
+Terrain shaders compile one mutually exclusive mode: dense vertex, packed
+vertex, packed sparse vertex, or distant terrain. The `msplat kwdon`,
+`kwdoff`, and `kwdtgl` commands still select packed and sparse modes using
+`_PACKED_VERTEX7D2D` and `_SPARSE_VERTEX7D2D`; enabling sparse also enables
+packed behavior. The two performance experiment keywords remain independent.
+The updated runtime also supports older shader bundles; a newly exported bundle
+requires the updated runtime.
+
 #### First weight determination via road splatmaps
 
 First condition to determine what texture to render is done by sampling

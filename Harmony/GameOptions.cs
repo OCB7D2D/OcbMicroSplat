@@ -23,6 +23,46 @@ public class GameOptions
         mesh.materialDistant.EnableKeyword(keyword);
     }
 
+    public static bool UsesTerrainVariantModes(Material material)
+        => material.HasProperty("_TerrainVariantModes");
+
+    public static int GetPackedVertexMode(Material material)
+    {
+        if (material.IsKeywordEnabled("_SPARSE_VERTEX7D2D") &&
+            (UsesTerrainVariantModes(material) || material.IsKeywordEnabled("_PACKED_VERTEX7D2D")))
+            return 2;
+        return material.IsKeywordEnabled("_PACKED_VERTEX7D2D") ? 1 : 0;
+    }
+
+    private static void SetTerrainVariant(Material material, bool distant, int mode)
+    {
+        if (UsesTerrainVariantModes(material))
+        {
+            material.DisableKeyword("_VERTEX7D2D");
+            material.DisableKeyword("_DISTANT7D2D");
+            material.DisableKeyword("_PACKED_VERTEX7D2D");
+            material.DisableKeyword("_SPARSE_VERTEX7D2D");
+            material.EnableKeyword(distant ? "_DISTANT7D2D" :
+                mode == 0 ? "_VERTEX7D2D" :
+                mode == 1 ? "_PACKED_VERTEX7D2D" : "_SPARSE_VERTEX7D2D");
+        }
+        else
+        {
+            material.EnableKeyword(distant ? "_DISTANT7D2D" : "_VERTEX7D2D");
+            if (mode == 0) material.DisableKeyword("_PACKED_VERTEX7D2D");
+            else material.EnableKeyword("_PACKED_VERTEX7D2D");
+            if (mode < 2) material.DisableKeyword("_SPARSE_VERTEX7D2D");
+            else material.EnableKeyword("_SPARSE_VERTEX7D2D");
+        }
+    }
+
+    public static void SetPackedVertexMode(MeshDescription mesh, int mode)
+    {
+        if (mode != 0 && mode != 1) mode = 2;
+        SetTerrainVariant(mesh.material, false, mode);
+        SetTerrainVariant(mesh.materialDistant, true, mode);
+    }
+
     static void SetFloat(MeshDescription mesh, string name, float value)
     {
         mesh.material.SetFloat(name, value);
@@ -49,9 +89,7 @@ public class GameOptions
         if (MeshDescription.meshes.Length < MeshDescription.MESH_TERRAIN) return;
         var mesh = MeshDescription.meshes[MeshDescription.MESH_TERRAIN];
         // Setup the two different material types
-        mesh.material.EnableKeyword("_VERTEX7D2D");
         MicroSplatShader.UpdateShaderQuality(mesh.material);
-        mesh.materialDistant.EnableKeyword("_DISTANT7D2D");
         MicroSplatShader.UpdateShaderQuality(mesh.materialDistant);
         // Disable all resampling keywords first
         DisableKeyword(mesh, "_QR_LOW");
@@ -73,21 +111,7 @@ public class GameOptions
                 OcbMicroSplat.Config.TextureCount, MicroSplatXmlConfig.MaxDenseTextureCount);
             packedVertex = 2;
         }
-        switch (packedVertex)
-        {
-            case 0:
-                DisableKeyword(mesh, "_PACKED_VERTEX7D2D");
-                DisableKeyword(mesh, "_SPARSE_VERTEX7D2D");
-                break;
-            case 1:
-                EnableKeyword(mesh, "_PACKED_VERTEX7D2D");
-                DisableKeyword(mesh, "_SPARSE_VERTEX7D2D");
-                break;
-            default:
-                EnableKeyword(mesh, "_PACKED_VERTEX7D2D");
-                EnableKeyword(mesh, "_SPARSE_VERTEX7D2D");
-                break;
-        }
+        SetPackedVertexMode(mesh, packedVertex);
 
         /*
         switch (PlayerPrefs.GetInt("TerrainParallax"))
