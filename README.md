@@ -10,7 +10,7 @@ You need to disable EAC to use this mod!
 
 It is still the same base [MicroSplat][4] shader, but I've added e.g.
 the anti-tiling module for better visual fidelity. It will also
-allow me to open up the shader to use 32 textures instead of 24.
+allow more terrain textures than the original 24-slot shader.
 Currently 3 different performance/quality settings are included,
 which are automatically switched with the in-game terrain quality.
 
@@ -50,6 +50,8 @@ Download from https://github.com/OCB7D2D/OcbMicroSplatHelper/releases
 ## MicroSplat Explanation for interested Modders
 
 NOTE: Docs below are in a very poor first draft version!
+For an introduction to terrain rendering, current limits, and near versus
+distant terrain, see [How terrain rendering works](SHADER.md).
 
 As we use original MicroSplat shaders, you'll need to understand
 how it works and how to configure it at least to some extend.
@@ -73,10 +75,11 @@ This should explain some of the core concepts involved, like biome layers.
 
 #### How does MicroSplat blend terrain textures
 
-MicroSplat shader will determine the 4 most weighted textures via various
-means (see below). Those 4 textures will then blend according to final
+MicroSplat shader will select the most weighted textures via various
+means (see below). Up to four textures will blend according to final
 weight values (can be influenced by slope or height for biome layers).
-Additional textures after the 4 most weighted ones will simply be ignored.
+The limit is two at low/lowest quality, three at medium/high, and four at
+ultra. Additional textures beyond the quality limit will be ignored.
 This is important to remember, as it can lead to sharp cuts in the blend
 if texture weight switch place in the weight order (similar to z-fighting).
 To avoid this you can try to keep potential textures to choose from low.
@@ -116,19 +119,12 @@ the "road" splatmaps. These will directly reference to texture array ids
 
 #### Second weight determination via biome masks
 
-The next important condition where to render what texture, is stored and
-read via biome mask texture `biomes.png`. Internally the game engine will
-create two splat/mask textures from this image, where each channel represents
-a specific biome. These two splatmaps are passed to the shader in order
-to sample it to find out what biome is at any given world position.
-
-E.g. Every internal mask has four color channels (rgba), one for each biome,
-so the red channel of `world.biome.mask.1.png` is biome 1, while for 
-`world.biome.mask.2.png` the blue channel is biome 7. The aplha channels are
-referencing biomes 4 and 8. Note that biomes do not reference microsplat
-textures directly, instead the reference a given biome config, which consists
-of multiple biome layers, where each layer can have a certain config to apply
-a specific microsplat texture (e.g. to show only on steep slopes).
+The world biome map determines the biome at a given location. The mod uses
+an encoded biome mask with up to 16 distinct `biome-index` values, rather
+than assigning one independent channel per biome. Biomes do not directly
+reference MicroSplat textures: biome layers associate an index with a
+texture and conditions such as slope or height. See the
+[shader guide](SHADER.md#biomes-and-procedural-layers).
 
 There is currently no automated way to edit the `biomes.png`. You need to
 do that manually (eake sure colors are all distinct). You may find help on
@@ -184,8 +180,8 @@ vertex configuration (ores etc.).
 22) Lead Ore (Voxel)
 23) Destroyed Ground (Voxel) => same as 8
 
-24 - 27) custom slots
-28 - 31) custom slots
+Additional slots may be allocated to custom textures; see the
+[shader guide](SHADER.md#limits-that-matter-to-modders) for current limits.
 
 ##### What are Biome Layers
 
@@ -200,20 +196,17 @@ MicroSplat Procedural rendering to get an initial idea how it works.
 
 As a basic comparison you can think of biome layers like a stack of
 photoshop layers, where the layer settings define how much a layer
-is applied to the end result. The shader will actually go through all
-biome layers for each vertex and pixel. This loop will select the four
-most weighted layers and passes them on to be rendered.
+is applied to the end result. The shader processes the configured biome
+layers to select weighted contributions; the final blend limit depends on
+terrain quality.
 
 ##### Determining layers weights via biome splatmaps
 
-Each biome layer has 8 parameters that determine for which biome that
-layer should be considered. Those are internally stored as 2 `Vector4`
-objects, which correspond directly to `splat3.png` and `splat4.png`.
-
-E.g. to enable a biome layer for biome 6 (splat4 green channel):
+Use the `biome-index` of the biome configured by `biome-color`.
+For example:
 
 ```xml
-    <property name="biome-weight-6" value="1.0"/>
+    <property name="biome-index" value="5"/>
 ```
 
 ### Patching MicroSplat texture 2d array
@@ -243,38 +236,12 @@ To Document:
 - SwitchNormal
 - SplatUVScale
 
-### Vanilla Biome Layers setup
+### Inspecting biome layers
 
-Vanilla uses 5 biomes and has 12 biome layers:
-
-```
-Executing command 'msplat layers'
-Layer 0 => (1.00, 0.00, 0.00, 0.00)/(0.00, 0.00, 0.00, 0.00) #19
-Layer 1 => (1.00, 0.00, 0.00, 0.00)/(0.00, 0.00, 0.00, 0.00) #0
-Layer 2 => (0.00, 1.00, 0.00, 0.00)/(0.00, 0.00, 0.00, 0.00) #19
-Layer 3 => (0.00, 1.00, 0.00, 0.00)/(0.00, 0.00, 0.00, 0.00) #2
-Layer 4 => (0.00, 0.00, 1.00, 0.00)/(0.00, 0.00, 0.00, 0.00) #10
-Layer 5 => (0.00, 0.00, 1.00, 0.00)/(0.00, 0.00, 0.00, 0.00) #19
-Layer 6 => (0.00, 0.00, 0.00, 1.00)/(0.00, 0.00, 0.00, 0.00) #10
-Layer 7 => (0.00, 0.00, 0.00, 1.00)/(0.00, 0.00, 0.00, 0.00) #8
-Layer 8 => (0.00, 0.00, 0.00, 0.00)/(1.00, 0.00, 0.00, 0.00) #7
-Layer 9 => (0.00, 0.00, 0.00, 0.00)/(1.00, 0.00, 0.00, 0.00) #20
-Layer 10 => (0.00, 0.00, 0.00, 0.00)/(1.00, 0.00, 0.00, 0.00) #12
-Layer 11 => (0.00, 0.00, 0.00, 0.00)/(1.00, 0.00, 0.00, 0.00) #11
-```
-
-It uses distinct layers per biome, which is not strictly necessary.
-Output above can be summarized as (`#XY` suffix is the texture index):
-
-- Biome 1 uses layer 0 and 1
-- Biome 2 uses layer 2 and 3
-- Biome 3 uses layer 4 and 5
-- Biome 4 uses layer 6 and 7
-- Biome 5 uses layer 8,9,10 and 11
-
-If you want to re-use a vanilla layer for your own custom biome, you
-really just need to adjust the `biome-weight-x` option. This will
-enable the biome layer to also be active on another splatmap channel.
+The `msplat layers` console command lists the configured layer, biome index,
+and texture slot. The default configuration starts with 12 vanilla layers;
+mods can change or add layers. Configure a layer's `biome-index` to select
+its biome identity.
 
 ### Patching Biome Layer configurations
 
@@ -292,8 +259,8 @@ enable the biome layer to also be active on another splatmap channel.
     <property name="slope-active" value="false"/>
     <!-- Index into MicroSplat Texture2DArray -->
     <property name="microsplat-texture" value="custom1"/>
-    <!-- Defines what biome color layer reacts to -->
-    <property name="biome-weight-6" value="1.0"/>
+    <!-- Defines which biome identity the layer uses -->
+    <property name="biome-index" value="5"/>
     <!-- Curve, BoostFilter, HighPass, LowPass, CutFilter -->
     <property name="height-curve-mode" value="Curve"/>
     <property name="slope-curve-mode" value="Curve"/>
@@ -337,23 +304,11 @@ distant terrain mod. Falling block entities are also rendered with this.
 
 ### Custom Ore/Voxel Textures
 
-In order for voxels (specific blocks) to have custom terrain rendering,
-the need to use "voxel textures". It's a term I use myself in order to
-distinguish between textures solely used by biome layers. Biome layer
-textures can use the full range of the texture 2d array atlas. On the
-other hand, voxel textures can only occupy certain texture indexes.
-
-For the shader to know which voxel texture should overload a regular
-terrain texture, as determined by the splatmaps, is the UV information
-per vertex. We have 4 `vector2` UVs per vertex available. Vanilla uses
-these 8 parameters to address textures 16 to 24. I enabled the shader
-to also hold additional 8 parameters in the same `texcoord[0-4]` data.
-This enabled the full 32 textures to address, with 16 available for
-custom ore voxels (as 16 are being used by vanilla of course).
-
-Given that this info is hold at the vertex level, custom ores/voxels
-are only rendered at detail terrain and not for distant terrain. That's
-just how the shader works and certainly a good tradeoff for performance.
+Custom voxel configurations associate terrain blocks with MicroSplat
+textures. The near terrain mesh carries texture and blend information at
+its vertices; distant terrain does not carry individual voxel textures.
+See the [shader guide](SHADER.md#vertex-textures-and-custom-voxels) for
+the configuration flow and current limits.
 
 ## Changelog
 
