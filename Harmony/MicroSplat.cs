@@ -81,6 +81,7 @@ public class OcbMicroSplat : IModApi
         if (GameManager.IsDedicatedServer) return; // Nothing to do here
         if (MeshDescription.meshes.Length < MeshDescription.MESH_TERRAIN) return;
         var terrain = MeshDescription.meshes[MeshDescription.MESH_TERRAIN];
+        Config.MicroSplatVoxelConfigs.PrepareAtlas(terrain);
         PrepareMicroSplatPatches(_world); // Do all the preparation once
         OcbMicroSplatDecals.WorldChanged(_world, terrain);
         Config.TerrainShaderConfig.WorldChanged(terrain);
@@ -201,7 +202,7 @@ public class OcbMicroSplat : IModApi
 
         patches.Clear();
 
-        var occupied = new bool[128];
+        var occupied = new bool[MicroSplatXmlConfig.MaxTextureCount];
         int voxels = -1, textures = -1;
 
         msPropData = LoadManager.LoadAssetFromAddressables<MicroSplatPropData>("TerrainTextures",
@@ -480,6 +481,8 @@ public class OcbMicroSplat : IModApi
         // Get highest texture slot index
         for (int n = 0; n < occupied.Length; n++)
             if (occupied[n]) textures = n;
+        foreach (var patch in Config.MicroSplatWorldConfig.TexPatches)
+            textures = Mathf.Max(textures, patch.Key);
         textures = Mathf.Max(23, textures);
         // Enforce texture slot limit
         if (textures >= MicroSplatXmlConfig.MaxTextureCount)
@@ -521,7 +524,7 @@ public class OcbMicroSplat : IModApi
 
         Config.CalculateVoxelUvColors();
 
-        Config.SetMaxTexturesCount(voxels);
+        Config.SetMaxTexturesCount(voxels, textures);
 
         #if DEBUG
         Log.Out("#############################################");

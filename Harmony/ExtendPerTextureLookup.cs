@@ -3,9 +3,10 @@ using UnityEngine;
 
 public class ExtendPerTextureLookup
 {
-    public const int PropertyTextureWidth = 128;
+    public const int PropertyTextureWidth = 1024;
     public const int PropertyTextureHeight = 32;
     private const int SourceTextureWidth = 32;
+    private const int PreviousTextureWidth = 128;
 
     private static void EnsurePropertyData(ref Color[] values)
     {
@@ -14,15 +15,17 @@ public class ExtendPerTextureLookup
 
         Color[] expanded = new Color[
             PropertyTextureWidth * PropertyTextureHeight];
+        int sourceWidth = values.Length == PreviousTextureWidth * PropertyTextureHeight
+            ? PreviousTextureWidth : SourceTextureWidth;
         int sourceRows = Mathf.Min(PropertyTextureHeight,
-            values.Length / SourceTextureWidth);
+            values.Length / sourceWidth);
         for (int row = 0; row < sourceRows; row++)
         {
-            for (int textureIndex = 0; textureIndex < SourceTextureWidth;
+            for (int textureIndex = 0; textureIndex < sourceWidth;
                 textureIndex++)
             {
                 expanded[row * PropertyTextureWidth + textureIndex]
-                    = values[row * SourceTextureWidth + textureIndex];
+                    = values[row * sourceWidth + textureIndex];
             }
         }
 

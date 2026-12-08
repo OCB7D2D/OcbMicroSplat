@@ -163,7 +163,13 @@ public static class MicroSplatTextureUtils
         // Find maximum array index we need to patch via xml
         foreach (var texture in patches) size
             = Math.Max(size, texture.SlotIdx + 1);
+        foreach (var indexed in OcbMicroSplat.Config.MicroSplatWorldConfig.TexPatches)
+            size = Math.Max(size, indexed.Key + 1);
         if (size == 0) return; // Avoid out-of-bound error
+        if (size > SystemInfo.maxTextureArraySlices)
+            throw new Exception(string.Format(
+                "MicroSplat requires {0} texture array slices, but this GPU supports {1}",
+                size, SystemInfo.maxTextureArraySlices));
         if (terrain == null) throw new Exception("MESH MISSING");
         if (!terrain.IsSplatmap(MeshDescription.MESH_TERRAIN)) return;
         if (!(terrain.textureAtlas is TextureAtlasTerrain atlas))

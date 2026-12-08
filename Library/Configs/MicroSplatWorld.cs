@@ -57,6 +57,8 @@ public class MicroSplatWorld
         if (!xml.HasAttribute("index")) throw new Exception(
             $"Mandatory attribute `index` missing on {xml.Name}");
         int index = int.Parse(xml.GetAttribute("index"));
+        if (index < 0 || index >= MicroSplatXmlConfig.MaxTextureCount)
+            throw new Exception($"MicroSplat patch index {index} must be between 0 and {MicroSplatXmlConfig.MaxTextureCount - 1}");
         if (!TexPatches.TryGetValue(index, out MicroSplatTexture patch)) {
             TexPatches.Add(index, patch = new MicroSplatTexture());
             // Check other array if we have existing configs

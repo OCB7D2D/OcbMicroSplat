@@ -253,6 +253,16 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
             }
 
         if (_params.Count == 2)
+        {
+            if (OcbMicroSplat.Config.RequiresPackedSparse &&
+                (_params[0] == "kwdoff" || (_params[0] == "kwdtgl" &&
+                    mesh.material.IsKeywordEnabled(_params[1]))) &&
+                (string.Equals(_params[1], "_PACKED_VERTEX7D2D", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(_params[1], "_SPARSE_VERTEX7D2D", StringComparison.OrdinalIgnoreCase)))
+            {
+                Log.Warning("Cannot disable {0}: this world requires packed sparse terrain", _params[1]);
+                return;
+            }
             switch (_params[0])
             {
                 case "prop":
@@ -310,6 +320,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     mesh.materialDistant.DisableKeyword(_params[1]);
                     return;
             }
+        }
 
         if (_params.Count == 3)
             switch (_params[0])

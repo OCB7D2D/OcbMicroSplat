@@ -66,6 +66,29 @@ public class GameOptions
             case 3: EnableKeyword(mesh, "_QR_HIGH"); break;
             // case 4: EnableKeyword(mesh, "_QR_ULTRA"); break;
         }
+        int packedVertex = PlayerPrefs.GetInt("TerrainPackedVertex");
+        if (OcbMicroSplat.Config.RequiresPackedSparse && packedVertex < 2)
+        {
+            Log.Warning("World uses {0} texture slots; packed sparse terrain is required above {1}",
+                OcbMicroSplat.Config.TextureCount, MicroSplatXmlConfig.MaxDenseTextureCount);
+            packedVertex = 2;
+        }
+        switch (packedVertex)
+        {
+            case 0:
+                DisableKeyword(mesh, "_PACKED_VERTEX7D2D");
+                DisableKeyword(mesh, "_SPARSE_VERTEX7D2D");
+                break;
+            case 1:
+                EnableKeyword(mesh, "_PACKED_VERTEX7D2D");
+                DisableKeyword(mesh, "_SPARSE_VERTEX7D2D");
+                break;
+            default:
+                EnableKeyword(mesh, "_PACKED_VERTEX7D2D");
+                EnableKeyword(mesh, "_SPARSE_VERTEX7D2D");
+                break;
+        }
+
         /*
         switch (PlayerPrefs.GetInt("TerrainParallax"))
         {

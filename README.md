@@ -83,6 +83,16 @@ To avoid this you can try to keep potential textures to choose from low.
 Therefore it is somewhat recommended to not use more than 2 or 3 texture
 per biome.
 
+#### Texture limits
+
+The dense terrain paths support up to 88 texture slots. The packed sparse
+path supports IDs 0-1022 (ID 1023 is reserved), subject to the GPU's texture
+array slice limit. Worlds using slots above 87 require packed sparse terrain.
+The legacy atlas reserves IDs 1024-2047 for up to 1024 custom voxel
+configurations; those IDs are separate from shader texture slots. Loading
+fails if the reserved range is already used by the terrain atlas or blocks.
+The game's procedural biome layer limit is separate.
+
 #### First weight determination via road splatmaps
 
 First condition to determine what texture to render is done by sampling

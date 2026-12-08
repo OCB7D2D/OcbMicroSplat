@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using UnityEngine;
 
@@ -9,8 +10,28 @@ public class MicroSplatVoxels
     // ####################################################################
     // ####################################################################
 
-    public const int VoxelIndexOffset = 42;
-    public const int VoxelIndexOffsetEnd = 61 + 24 + 24 + 2;
+    public const int VoxelIndexOffset = 1024;
+    public const int VoxelIndexOffsetEnd = 2048;
+    public const int MaxVoxelConfigs = VoxelIndexOffsetEnd - VoxelIndexOffset;
+
+    private sealed class AtlasSlot
+    {
+        public UVRectTiling UV;
+        public Texture2D Diffuse;
+        public Texture2D Normal;
+        public Texture2D Specular;
+
+        public bool Matches(TextureAtlasTerrain atlas, int index)
+        {
+            return index < atlas.uvMapping.Length && UV.Equals(atlas.uvMapping[index])
+                && index < atlas.diffuse.Length && ReferenceEquals(Diffuse, atlas.diffuse[index])
+                && index < atlas.normal.Length && ReferenceEquals(Normal, atlas.normal[index])
+                && index < atlas.specular.Length && ReferenceEquals(Specular, atlas.specular[index]);
+        }
+    }
+
+    private static readonly ConditionalWeakTable<TextureAtlasTerrain, Dictionary<int, AtlasSlot>> OwnedAtlasSlots
+        = new ConditionalWeakTable<TextureAtlasTerrain, Dictionary<int, AtlasSlot>>();
 
     // ####################################################################
     // ####################################################################
@@ -85,10 +106,21 @@ public class MicroSplatVoxels
     // ####################################################################
     // ####################################################################
 
+    public void PrepareAtlas(MeshDescription terrain)
+    {
+        if (terrain == null || !(terrain.textureAtlas is TextureAtlasTerrain atlas))
+            throw new InvalidOperationException("Cannot initialize MicroSplat voxels: terrain atlas is unavailable");
+        if (Voxels.Count > MaxVoxelConfigs)
+            throw new InvalidOperationException($"MicroSplat supports at most {MaxVoxelConfigs} custom voxel configurations; found {Voxels.Count}");
+        HarmonyMicroSplatVoxels.ValidateTerrainTextureIds(this);
+        EnsureAtlasCapacity(atlas);
+    }
+
     // Do the actual patching
     public void WorldChanged(MeshDescription terrain)
     {
-        if (!(terrain.textureAtlas is TextureAtlasTerrain atlas)) return;
+        PrepareAtlas(terrain);
+        var atlas = (TextureAtlasTerrain)terrain.textureAtlas;
         #if DEBUG
         Log.Out("=============================================");
         Log.Out($"Patch into old terrain texture atlas");
@@ -130,10 +162,50 @@ public class MicroSplatVoxels
                 // Are these even used for this case
                 color = new Color(1, 0, 1),
             };
+            OwnedAtlasSlots.GetOrCreateValue(atlas)[idx] = new AtlasSlot
+            {
+                UV = atlas.uvMapping[idx],
+                Diffuse = atlas.diffuse[idx],
+                Normal = atlas.normal[idx],
+                Specular = atlas.specular[idx],
+            };
         }
         #if DEBUG
         Log.Out("Finished patching old terrain atlas");
         #endif
+    }
+
+    private static void EnsureAtlasCapacity(TextureAtlasTerrain atlas)
+    {
+        if (atlas.uvMapping == null || atlas.diffuse == null || atlas.normal == null || atlas.specular == null)
+            throw new InvalidOperationException("Cannot reserve MicroSplat voxel IDs: terrain atlas arrays are not initialized");
+
+        OwnedAtlasSlots.TryGetValue(atlas, out var owned);
+        for (int id = VoxelIndexOffset; id < VoxelIndexOffsetEnd; id++)
+        {
+            bool occupied = (id < atlas.uvMapping.Length && !atlas.uvMapping[id].Equals(default(UVRectTiling)))
+                || (id < atlas.diffuse.Length && atlas.diffuse[id] != null)
+                || (id < atlas.normal.Length && atlas.normal[id] != null)
+                || (id < atlas.specular.Length && atlas.specular[id] != null);
+            if (occupied && (owned == null || !owned.TryGetValue(id, out var slot) || !slot.Matches(atlas, id)))
+                throw new InvalidOperationException($"Cannot reserve MicroSplat voxel ID {id}: terrain atlas entry is already in use");
+        }
+
+        ExpandAtlasArrays(atlas);
+    }
+
+    public static void ExpandAtlasArrays(TextureAtlasTerrain atlas)
+    {
+        if (atlas.uvMapping == null || atlas.diffuse == null || atlas.normal == null || atlas.specular == null)
+            throw new InvalidOperationException("Cannot extend MicroSplat terrain atlas: arrays are not initialized");
+        if (atlas.uvMapping.Length < VoxelIndexOffsetEnd)
+            Array.Resize(ref atlas.uvMapping, VoxelIndexOffsetEnd);
+        if (atlas.diffuse.Length < VoxelIndexOffsetEnd)
+            Array.Resize(ref atlas.diffuse, VoxelIndexOffsetEnd);
+        if (atlas.normal.Length < VoxelIndexOffsetEnd)
+            Array.Resize(ref atlas.normal, VoxelIndexOffsetEnd);
+        if (atlas.specular.Length < VoxelIndexOffsetEnd)
+            Array.Resize(ref atlas.specular, VoxelIndexOffsetEnd);
     }
 
     private static void PatchVoxelTexture(ResourceAssetUrl asset, ref Texture2D value, string name)

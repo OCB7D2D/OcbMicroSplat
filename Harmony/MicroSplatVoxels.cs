@@ -1,9 +1,73 @@
 ﻿using HarmonyLib;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 public static class HarmonyMicroSplatVoxels
 {
+    private static readonly ConditionalWeakTable<Block, int[]> OriginalCustomTextureIds
+        = new ConditionalWeakTable<Block, int[]>();
+
+    private static IEnumerable<int> GetTextureIds(Block block)
+    {
+        if (block.textureInfos == null)
+        {
+            Log.Warning("MicroSplat block {0} has no texture info", block.blockName);
+            yield break;
+        }
+        foreach (var info in block.textureInfos)
+        {
+            if (!info.bTextureForEachSide)
+                yield return info.singleTextureId;
+            else if (info.sideTextureIds != null)
+                foreach (int id in info.sideTextureIds) yield return id;
+            else
+                Log.Warning("MicroSplat block {0} has no side texture IDs", block.blockName);
+        }
+    }
+
+    public static void ValidateTerrainTextureIds(MicroSplatVoxels voxels)
+    {
+        var assigned = new Dictionary<Block, int>();
+        foreach (var voxel in voxels.Voxel)
+            foreach (var block in voxel.blocks)
+                assigned[block] = voxel.GetTexId();
+
+        foreach (var block in Block.list)
+        {
+            if (block == null || block.MeshIndex != MeshDescription.MESH_TERRAIN) continue;
+            if (block.textureInfos == null || block.textureInfos.Any(info =>
+                info.bTextureForEachSide && info.sideTextureIds == null))
+                throw new InvalidOperationException($"Cannot check reserved voxel IDs: terrain block {block.blockName} has incomplete texture information");
+            bool isCustom = assigned.TryGetValue(block, out int assignedId);
+            if (OriginalCustomTextureIds.TryGetValue(block, out var original))
+                foreach (int id in original)
+                    CheckReservedTextureId(block, id);
+            else if (isCustom)
+                throw new InvalidOperationException($"Cannot check reserved voxel IDs: original texture IDs are unavailable for {block.blockName}");
+            foreach (int id in GetTextureIds(block))
+                if (!isCustom || id != assignedId)
+                    CheckReservedTextureId(block, id);
+        }
+    }
+
+    private static void CheckReservedTextureId(Block block, int id)
+    {
+        if (id >= MicroSplatVoxels.VoxelIndexOffset && id < MicroSplatVoxels.VoxelIndexOffsetEnd)
+            throw new InvalidOperationException($"Cannot reserve MicroSplat voxel ID {id}: terrain block {block.blockName} already uses it");
+    }
+
+    [HarmonyPatch(typeof(TextureAtlasTerrain), nameof(TextureAtlasTerrain.LoadTextureAtlas))]
+    private static class ExtendTerrainAtlas
+    {
+        private static void Postfix(TextureAtlasTerrain __instance, bool __result)
+        {
+            if (__result && !GameManager.IsDedicatedServer)
+                MicroSplatVoxels.ExpandAtlasArrays(__instance);
+        }
+    }
 
     // ####################################################################
     // Harmony Patch to support custom terrain blends
@@ -130,10 +194,18 @@ public static class HarmonyMicroSplatVoxels
             {
                 MicroSplatVoxel voxel = OcbMicroSplat.Config.GetOrCreateVoxelConfig(name);
                 if (!voxel.blocks.Contains(__instance)) voxel.blocks.Add(__instance);
+                if (voxel.Index >= MicroSplatVoxels.MaxVoxelConfigs)
+                {
+                    Log.Error("MicroSplat supports at most {0} custom voxel configurations; cannot assign {1}",
+                        MicroSplatVoxels.MaxVoxelConfigs, name);
+                    return;
+                }
                 #if DEBUG
                 Log.Out("Discovered voxel texture {0} in block {1} (voxel id {2}/{3})",
                     name, __instance.GetBlockName(), voxel.Index, voxel.GetTexId());
                 #endif
+                if (!GameManager.IsDedicatedServer && !OriginalCustomTextureIds.TryGetValue(__instance, out _))
+                    OriginalCustomTextureIds.Add(__instance, GetTextureIds(__instance).Distinct().ToArray());
                 __instance.SetSideTextureId(voxel.GetTexId(), 0);
             }
         }

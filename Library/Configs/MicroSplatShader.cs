@@ -302,6 +302,11 @@ public class MicroSplatShader
         mat.SetFloat("_TessPhongBias", TessPhongBias);
         mat.SetFloat("_TessRecalcNormals", TessRecalcNormals);
         mat.SetVector("_TessParams2", TessParams2);
+        if (mat.HasProperty("_PackedTextureCount"))
+            mat.SetFloat("_PackedTextureCount", OcbMicroSplat.Config.TextureCount);
+        else if (OcbMicroSplat.Config.RequiresPackedSparse)
+            throw new System.InvalidOperationException(
+                "The loaded terrain shader does not support more than 88 texture slots");
         // mat.SetVector("_TessParams1", TessParams1);
 
         // Disable keyword first that are could be active 

@@ -4,7 +4,11 @@ using System.Xml.Linq;
 
 public class MicroSplatXmlConfig
 {
-    public const int MaxTextureCount = 88;
+    public const int MaxTextureCount = 1023;
+    public const int MaxDenseTextureCount = 88;
+
+    public int TextureCount { get; private set; }
+    public bool RequiresPackedSparse => TextureCount > MaxDenseTextureCount;
 
     // ####################################################################
     // ####################################################################
@@ -108,8 +112,9 @@ public class MicroSplatXmlConfig
             voxel?.CalculateUvColors();
     }
 
-    public void SetMaxTexturesCount(int max)
+    public void SetMaxTexturesCount(int max, int highestTextureIndex)
     {
+        TextureCount = highestTextureIndex + 1;
         if (max < 24) max = 24;
         else if (max < 28) max = 28;
         else if (max < 32) max = 32;
@@ -126,7 +131,7 @@ public class MicroSplatXmlConfig
         else if (max < 76) max = 76;
         else if (max < 80) max = 80;
         else if (max < 84) max = 84;
-        else if (max < MaxTextureCount) max = MaxTextureCount;
+        else max = MaxDenseTextureCount;
         TerrainShaderConfig.MaxTextures = max;
         Log.Out("## Max Shader Textures {0}", max);
     }
