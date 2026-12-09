@@ -131,13 +131,13 @@ public static class HarmonyMicroSplatVoxels
                     // Show biome if voxel is undamaged (To fade out voxel blending)
                     _data.uv.y = __state ? cfg.TopSoilVoxel.x : cfg.TopSoilVoxel.y;
                     // Set info if voxel is damaged (To fade out biome blending)
-                    _data.color.g = __state ? cfg.TopSoilBiome.x : cfg.TopSoilBiome.y;
+                    _data.color.a = __state ? cfg.TopSoilBiome.x : cfg.TopSoilBiome.y;
                 }
                 else
                 {
                     Log.Out("No voxel config for {0}", name);
                     _data.uv.y = __state ? 0 : 1;
-                    _data.color.g = __state ? 1 : 0;
+                    _data.color.a = __state ? 1 : 0;
                 }
                 return false;
             }
