@@ -58,7 +58,11 @@ public class GameOptions
 
     public static void SetPackedVertexMode(MeshDescription mesh, int mode)
     {
+        #if DEBUG
         if (mode != 0 && mode != 1) mode = 2;
+        #else
+        mode = 2;
+        #endif
         SetTerrainVariant(mesh.material, false, mode);
         SetTerrainVariant(mesh.materialDistant, true, mode);
     }
@@ -105,9 +109,7 @@ public class GameOptions
             // case 4: EnableKeyword(mesh, "_QR_ULTRA"); break;
         }
 
-        Log.Warning("=========== USE PACKED VERTEX = {0}",
-            PlayerPrefs.GetInt("TerrainPackedVertex"));
-
+        #if DEBUG
         int packedVertex = PlayerPrefs.GetInt("TerrainPackedVertex");
         if (OcbMicroSplat.Config.RequiresPackedSparse && packedVertex < 2)
         {
@@ -116,6 +118,9 @@ public class GameOptions
             packedVertex = 2;
         }
         SetPackedVertexMode(mesh, packedVertex);
+        #else
+        SetPackedVertexMode(mesh, 2);
+        #endif
 
         /*
         switch (PlayerPrefs.GetInt("TerrainParallax"))
@@ -189,7 +194,15 @@ public class GameOptions
         {
             WireCustomCombo(__instance, "TerrainTessellation");
             WireCustomCombo(__instance, "TerrainAntiTiling");
+            #if DEBUG
             WireCustomCombo(__instance, "TerrainPackedVertex");
+            #else
+            var packedOption = __instance.GetChildById("OptionTerrainPackedVertex");
+            if (packedOption != null && packedOption.ViewComponent != null)
+                packedOption.ViewComponent.IsVisible = false;
+            else
+                Log.Warning("[MicroSplat] video option 'OptionTerrainPackedVertex' not found");
+            #endif
         }
         static void WireCustomCombo(XUiC_OptionsVideo view, string key)
         {

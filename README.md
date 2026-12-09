@@ -88,28 +88,24 @@ per biome.
 
 #### Texture limits
 
-The dense terrain paths support up to 88 texture slots. The packed sparse
-path supports IDs 0-1022 (ID 1023 is reserved), subject to the GPU's texture
-array slice limit. Worlds using slots above 87 require packed sparse terrain.
+The release shader uses packed sparse near terrain and supports IDs 0-1022
+(ID 1023 is reserved), subject to the GPU's texture array slice limit.
 The legacy atlas reserves IDs 1024-2047 for up to 1024 custom voxel
 configurations; those IDs are separate from shader texture slots. Loading
 fails if the reserved range is already used by the terrain atlas or blocks.
 The game's procedural biome layer limit is separate.
 
-Terrain shaders compile one mutually exclusive mode: dense vertex, packed
-vertex, packed sparse vertex, or distant terrain. The `msplat kwdon`,
-`kwdoff`, and `kwdtgl` commands still select packed and sparse modes using
-`_PACKED_VERTEX7D2D` and `_SPARSE_VERTEX7D2D`; enabling sparse also enables
-packed behavior. The two performance experiment keywords remain independent.
-The updated runtime also supports older shader bundles; a newly exported bundle
-requires the updated runtime.
+Release shaders compile two mutually exclusive modes: sparse near terrain
+and distant terrain. They have no MAX texture-tier keywords. A release
+runtime requires a matching release shader bundle; re-export the bundle
+after updating. Existing bundles should be used with their matching runtime.
 
-For performance testing, `msplat maxtex 24` or `msplat maxtex 88` temporarily
-selects a texture tier on both terrain materials. Tiers from 24 to 88 in steps
-of 4 are accepted, but the loaded shader bundle must contain the selected
-variant. A tier below the world's requirements may render incorrectly, and
-reloading the terrain shader restores its configured tier. See the
-[performance notes](PERFORMANCE.md) for benchmark results.
+For development, manually include `Settings/PragmasDev.cginc` instead of
+`Settings/Pragmas.cginc` in each shader pass and export a development bundle
+for a Debug runtime build. Development builds retain dense and packed modes
+and the `msplat maxtex` testing command. The development pragma currently
+compiles MAX24, MAX28 and MAX88; only select tiers present in your bundle.
+See the [performance notes](PERFORMANCE.md) for historical measurements.
 
 #### First weight determination via road splatmaps
 

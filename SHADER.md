@@ -5,10 +5,9 @@ textures come from. You do not need to write shaders to use it. See the
 [main README](README.md) for installation, texture-array creation and links to
 example mods.
 
-The explanation describes the **intended sparse near-terrain path**. Current
-builds may still offer dense and packed non-sparse modes for compatibility;
-do not assume that every existing release or shader bundle already uses sparse
-mode. Distant terrain is a separate path.
+The explanation describes the sparse near-terrain path used by the release
+shader. Development and older builds can also offer dense and packed
+non-sparse modes. Distant terrain is a separate path.
 
 ## The big picture
 
@@ -271,11 +270,11 @@ These are different limits, not interchangeable counts:
 | Base terrain textures blended at a surface point | Shader-quality-dependent: up to **2** at low/lowest, **3** at medium/high, or **4** at ultra. More candidates may exist; some will not make the final blend. Decal effects are separate. |
 
 The 1023-slot number is the sparse ID capacity, **not a promise that every
-path or installed bundle can render all of them**. The current runtime still
-uses texture-tier shader variants, and those tiers affect paths beyond sparse
-near-vertex selection. Test the actual world, shader bundle, quality settings
-and hardware, especially with high-numbered slots. Older bundles do not
-necessarily support the extended range.
+path or installed bundle can render all of them**. Release shaders no longer
+use texture-tier variants; distant terrain still uses its separate splatmap
+path. Test the actual world, shader bundle, quality settings and hardware,
+especially with high-numbered slots. Older bundles do not necessarily support
+the extended range.
 
 If too many layers compete in one place, a small weight change can replace
 one of the selected textures and produce a visible transition. Reducing the

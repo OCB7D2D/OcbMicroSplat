@@ -33,6 +33,12 @@ other shader paths; MAX24 is not automatically safe for the whole shader.
 
 ## Reproducing comparisons
 
+These commands and optimization variants describe the shader used in the
+benchmark. Current release builds use sparse near terrain without MAX-tier
+variants; the two experimental optimization keywords have been removed.
+To compare dense and sparse modes, manually include `PragmasDev.cginc` in
+each shader pass, export that bundle, and use a Debug runtime build.
+
 The console command `msplat maxtex 24` selects a MAX tier on both terrain
 materials; `msplat maxtex 88` restores MAX88. Only select tiers compiled into
 the loaded bundle. The bundle used in this test was built with the local
@@ -45,11 +51,10 @@ Near terrain modes can be selected using:
 - `msplat kwdon _SPARSE_VERTEX7D2D`: packed sparse.
 - `msplat kwdoff _SPARSE_VERTEX7D2D`: packed, non-sparse.
 
-Worlds using more than 88 texture slots require sparse mode; the runtime
-rejects commands that would disable it. The two optional experiments can be
-controlled independently with `msplat kwdon` or `msplat kwdoff` and the
-keywords `_OPTIMIZE_SPARSE_VERTEX7D2D` and `_OPTIMIZE_ZERO_BIOME7D2D`.
-The original dense MAX88 mode was restored after the paused measurements.
+Worlds using more than 88 texture slots require sparse mode; the debug runtime
+rejects commands that would disable it. The original dense MAX88 mode was
+restored after the paused measurements. The two optimization keywords used
+for the historical measurements are no longer available.
 
 For further tests, keep camera, pause state, shader quality, anti-tiling and
 tessellation settings fixed. Repeat measurements in multiple scenes and on
@@ -66,8 +71,6 @@ profiling when available. The paused menu itself is part of this benchmark.
   distant terrain. This needs a shader design change and validation.
 - Measure layer-count and anti-tiling quality tradeoffs.
 
-The current shader has four exclusive terrain modes. Once sparse mode has
-been validated across hardware, features, and visuals, retaining only sparse
-near terrain and distant terrain could halve this terrain-mode variant factor.
-Keep dense for comparison and fallback for now; removing it also requires
-coordinated runtime/default changes and older-bundle compatibility.
+The release shader now uses sparse near terrain and distant terrain only.
+Broader hardware, feature and visual validation remains important; development
+builds retain dense mode for comparison.

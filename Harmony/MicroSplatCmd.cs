@@ -157,6 +157,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
 
     private static void SetMaxTextureTier(MeshDescription mesh, string value)
     {
+        #if DEBUG
         if (!int.TryParse(value, out int tier) || tier < 24 || tier > 88 || tier % 4 != 0)
         {
             Log.Warning("Usage: msplat maxtex <24-88, in steps of 4>");
@@ -174,12 +175,30 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
         mesh.material.EnableKeyword(selected);
         mesh.materialDistant.EnableKeyword(selected);
         Log.Warning("Requested {0} for both terrain materials. The shader bundle must contain this variant; lower tiers may render incorrectly.", selected);
+        #else
+        Log.Warning("Texture tier selection is only available in debug builds with a development shader bundle");
+        #endif
     }
 
     private static bool HandleTerrainModeKeyword(MeshDescription mesh, string command, string keyword)
     {
         if (command != "kwdon" && command != "kwdoff" && command != "kwdtgl")
             return false;
+
+        #if !DEBUG
+        if (keyword.StartsWith("_MAX", StringComparison.OrdinalIgnoreCase) &&
+            keyword.EndsWith("TEXTURES", StringComparison.OrdinalIgnoreCase))
+        {
+            Log.Warning("Texture tier keywords are not available in release shaders");
+            return true;
+        }
+        #endif
+        if (string.Equals(keyword, "_OPTIMIZE_SPARSE_VERTEX7D2D", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(keyword, "_OPTIMIZE_ZERO_BIOME7D2D", StringComparison.OrdinalIgnoreCase))
+        {
+            Log.Warning("The experimental terrain optimization keywords are no longer available");
+            return true;
+        }
 
         bool packed = string.Equals(keyword, "_PACKED_VERTEX7D2D", StringComparison.OrdinalIgnoreCase);
         bool sparse = string.Equals(keyword, "_SPARSE_VERTEX7D2D", StringComparison.OrdinalIgnoreCase);
@@ -196,6 +215,10 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
             return false;
         }
 
+        #if !DEBUG
+        Log.Warning("Release shaders always use sparse near terrain and distant terrain");
+        return true;
+        #else
         int mode = GameOptions.GetPackedVertexMode(mesh.material);
         bool enabled = packed ? mode != 0 : mode == 2;
         bool enable = command == "kwdon" || (command == "kwdtgl" && !enabled);
@@ -208,6 +231,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
         }
         GameOptions.SetPackedVertexMode(mesh, requested);
         return true;
+        #endif
     }
 
     public override void Execute(List<string> _params, CommandSenderInfo _senderInfo)
@@ -246,7 +270,11 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     DumpShaderConfig(mesh.material);
                     return;
                 case "maxtex":
+                    #if DEBUG
                     Log.Warning("Usage: msplat maxtex <24-88, in steps of 4>");
+                    #else
+                    Log.Warning("Texture tier selection is only available in debug builds with a development shader bundle");
+                    #endif
                     return;
                 case "layers":
                     if (VoxelMeshTerrain.msProcData is MicroSplatProceduralTextureConfig cfg)

@@ -307,51 +307,23 @@ public class MicroSplatShader
         else if (OcbMicroSplat.Config.RequiresPackedSparse)
             throw new System.InvalidOperationException(
                 "The loaded terrain shader does not support more than 88 texture slots");
+        #if !DEBUG
+        if (!mat.HasProperty("_SparseReleaseVariants"))
+            throw new System.InvalidOperationException(
+                "The release runtime requires a newly exported sparse release shader bundle");
+        #endif
         // mat.SetVector("_TessParams1", TessParams1);
 
-        // Disable keyword first that are could be active 
-        if (MaxTextures != 24) mat.DisableKeyword("_MAX24TEXTURES");
-        if (MaxTextures != 28) mat.DisableKeyword("_MAX28TEXTURES");
-        if (MaxTextures != 32) mat.DisableKeyword("_MAX32TEXTURES");
-        if (MaxTextures != 36) mat.DisableKeyword("_MAX36TEXTURES");
-        if (MaxTextures != 40) mat.DisableKeyword("_MAX40TEXTURES");
-        if (MaxTextures != 44) mat.DisableKeyword("_MAX44TEXTURES");
-        if (MaxTextures != 48) mat.DisableKeyword("_MAX48TEXTURES");
-        if (MaxTextures != 52) mat.DisableKeyword("_MAX52TEXTURES");
-        if (MaxTextures != 56) mat.DisableKeyword("_MAX56TEXTURES");
-        if (MaxTextures != 60) mat.DisableKeyword("_MAX60TEXTURES");
-        if (MaxTextures != 64) mat.DisableKeyword("_MAX64TEXTURES");
-        if (MaxTextures != 68) mat.DisableKeyword("_MAX68TEXTURES");
-        if (MaxTextures != 72) mat.DisableKeyword("_MAX72TEXTURES");
-        if (MaxTextures != 76) mat.DisableKeyword("_MAX76TEXTURES");
-        if (MaxTextures != 80) mat.DisableKeyword("_MAX80TEXTURES");
-        if (MaxTextures != 84) mat.DisableKeyword("_MAX84TEXTURES");
-        if (MaxTextures != 88) mat.DisableKeyword("_MAX88TEXTURES");
+        for (int tier = 4; tier <= 88; tier += 4)
+            mat.DisableKeyword("_MAX" + tier + "TEXTURES");
+        mat.DisableKeyword("_OPTIMIZE_SPARSE_VERTEX7D2D");
+        mat.DisableKeyword("_OPTIMIZE_ZERO_BIOME7D2D");
 
-        // Now enable the actual active keyword
-        switch (MaxTextures)
-        {
-            case 24: mat.EnableKeyword("_MAX24TEXTURES"); break;
-            case 28: mat.EnableKeyword("_MAX28TEXTURES"); break;
-            case 32: mat.EnableKeyword("_MAX32TEXTURES"); break;
-            case 36: mat.EnableKeyword("_MAX36TEXTURES"); break;
-            case 40: mat.EnableKeyword("_MAX40TEXTURES"); break;
-            case 44: mat.EnableKeyword("_MAX44TEXTURES"); break;
-            case 48: mat.EnableKeyword("_MAX48TEXTURES"); break;
-            case 52: mat.EnableKeyword("_MAX52TEXTURES"); break;
-            case 56: mat.EnableKeyword("_MAX56TEXTURES"); break;
-            case 60: mat.EnableKeyword("_MAX60TEXTURES"); break;
-            case 64: mat.EnableKeyword("_MAX64TEXTURES"); break;
-            case 68: mat.EnableKeyword("_MAX68TEXTURES"); break;
-            case 72: mat.EnableKeyword("_MAX72TEXTURES"); break;
-            case 76: mat.EnableKeyword("_MAX76TEXTURES"); break;
-            case 80: mat.EnableKeyword("_MAX80TEXTURES"); break;
-            case 84: mat.EnableKeyword("_MAX84TEXTURES"); break;
-            case 88: mat.EnableKeyword("_MAX88TEXTURES"); break;
-            default: Log.Error("Unknown shader for {0} max textures", MaxTextures); break;
-        }
-
-        Log.Out("!!!!!!!!! Enabling shader for {0} textures", MaxTextures);
+        #if DEBUG
+        int debugTier = MaxTextures == 24 || MaxTextures == 28 ? MaxTextures : 88;
+        mat.EnableKeyword("_MAX" + debugTier + "TEXTURES");
+        Log.Out("Enabling debug shader tier {0} for {1} textures", debugTier, MaxTextures);
+        #endif
     }
 
     public void WorldChanged(MeshDescription terrain)
