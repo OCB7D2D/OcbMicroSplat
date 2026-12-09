@@ -34,6 +34,21 @@ the [OcbMicroSplatOreVoxel][7] demo for a fully working example.
 
 Package: https://github.com/OCB7D2D/UnityMicroSplatArrayPacker.git#upm@master
 
+### Voxel preview icons
+
+To generate a 160x160 inventory icon from a voxel's albedo and RGB
+tangent-space normal map, install the Python dependencies, then run:
+
+```shell
+python -m pip install numpy "Pillow>=9.1"
+python utils/generate-voxel-preview.py --albedo path/to/albedo.png --normal path/to/normal.png --output path/to/UIAtlases/ItemIconAtlas/blockName.png
+```
+
+Name the output after the block. Use `--flip-green` if the normal map uses
+the opposite green-channel convention, and `--force` to replace an existing
+icon. Lighting is baked into the icon; no Unity project or bundle export is
+required.
+
 ### Demo Mods for advanced features
 
 Check xml config and unity projects for these mods:
