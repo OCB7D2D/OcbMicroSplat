@@ -43,8 +43,10 @@ public class GameOptions
         if (MeshDescription.meshes.Length <= MeshDescription.MESH_TERRAIN) return;
         var mesh = MeshDescription.meshes[MeshDescription.MESH_TERRAIN];
         // Setup the two different material types
+        mesh.material.DisableKeyword("_DISTANT7D2D");
         mesh.material.EnableKeyword("_VERTEX7D2D");
         MicroSplatShader.UpdateShaderQuality(mesh.material);
+        mesh.materialDistant.DisableKeyword("_VERTEX7D2D");
         mesh.materialDistant.EnableKeyword("_DISTANT7D2D");
         MicroSplatShader.UpdateShaderQuality(mesh.materialDistant);
         // Disable all resampling keywords first
