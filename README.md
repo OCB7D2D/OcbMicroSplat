@@ -51,7 +51,7 @@ Download from https://github.com/OCB7D2D/OcbMicroSplatHelper/releases
 
 NOTE: Docs below are in a very poor first draft version!
 
-As we use original MicroSplat shaders, you'll need to understand
+As we use original MicroSplat shaders you'll need to understand
 how it works and how to configure it at least to some extend.
 
 https://assetstore.unity.com/packages/tools/terrain/microsplat-96478
@@ -78,73 +78,56 @@ means (see below). Those 4 textures will then blend according to final
 weight values (can be influenced by slope or height for biome layers).
 Additional textures after the 4 most weighted ones will simply be ignored.
 This is important to remember, as it can lead to sharp cuts in the blend
-if texture weight switch place in the weight order (similar to z-fighting).
-To avoid this you can try to keep potential textures to choose from low.
-Therefore it is somewhat recommended to not use more than 2 or 3 texture
-per biome.
+if texture weights switch place in the weight order (similar to z-fighting).
+To avoid this, keep the potential textures to choose from low. It is
+recommended to use no more than 2 or 3 textures per biome.
 
 #### First weight determination via road splatmaps
 
-First condition to determine what texture to render is done by sampling
-the "road" splatmaps. These will directly reference to texture array ids
-4 to 11 (8 textures in total).
+Road splatmaps (`splat3.png` and `splat4.png`) reference texture array
+indices 4 to 11, not biome indices. Each RGBA channel selects one texture.
+The shader remaps duplicate road textures to their voxel equivalents.
 
 #### Second weight determination via biome masks
 
-The next important condition where to render what texture, is stored and
-read via biome mask texture `biomes.png`. Internally the game engine will
-create two splat/mask textures from this image, where each channel represents
-a specific biome. These two splatmaps are passed to the shader in order
-to sample it to find out what biome is at any given world position.
+The game generates two biome-mask textures from `biomes.png`. Each RGBA
+channel represents one biome: red in `world.biome.mask.1.png` is biome 1,
+blue in `world.biome.mask.2.png` is biome 7, and the alpha channels select
+biomes 4 and 8. Biomes do not reference texture slots directly. Instead,
+biome layers select textures according to their weights, slope and height.
 
-E.g. Every internal mask has four color channels (rgba), one for each biome,
-so the red channel of `world.biome.mask.1.png` is biome 1, while for 
-`world.biome.mask.2.png` the blue channel is biome 7. The aplha channels are
-referencing biomes 4 and 8. Note that biomes do not reference microsplat
-textures directly, instead the reference a given biome config, which consists
-of multiple biome layers, where each layer can have a certain config to apply
-a specific microsplat texture (e.g. to show only on steep slopes).
-
-There is currently no automated way to edit the `biomes.png`. You need to
-do that manually (eake sure colors are all distinct). You may find help on
-how to do this on guppys discord. It's the same as editing biomes before.
-
-Note that a biome is either fully on or off, only one biome is active
-at any specific time and there is not half blending between biomes.
+Edit `biomes.png` to change the biome layout, keeping biome colors distinct.
+Do not confuse the generated biome masks with the road splatmaps.
 
 #### Last weight determination via vertex data (UVs)
 
-First it is important to understand that 7D2D has two terrain modes,
-near and distant terrain. Pretty sure everyone has seen how near terrain
-is created on the fly when you fly around the world. What might not be so
-obvious, that it has a big impact how the terrain is rendered. Distant
-terrain is only rendered via splatmaps and biome mask. While near terrain
-also contains more detailed information about specific voxels. E.g. distant
-terrain will never show any ore voxel textures.
+Near and distant terrain use different data. Distant terrain is rendered
+from splatmaps and biome masks. Near terrain also carries voxel texture
+indices, voxel strength and biome strength. These strengths are interpolated
+across triangles to blend roads, topsoil and exposed voxel materials.
+Distant terrain does not show individual ore voxels.
 
 ##### Vanilla MicroSplat Textures
 
-Here is a list of all the vanilla microsplat textures, as they are
-defined in the TextureArray. It also list where these textures are
-reference from, e.g. if in a Biome Layer, "Road" Splatmap or via
-vertex configuration (ores etc.).
+The original texture array contains these textures. Duplicate road slots
+are remapped to the corresponding voxel texture during rendering.
 
 0) Snow (Biome)
-1) Stone? (Unused)
+1) Stone (Unused; remapped to 19)
 2) Grass (Biome)
-3) Desert Stone (Unused) => same as 20
+3) Desert Stone (Unused; remapped to 20)
 
-4) Asphalt Road (Splat) => same as 16
-5) Gravel Road (Splat) => same as 14
-6) Other Asphalt (Splat) => similar to 16
+4) Asphalt Road (Splat; remapped to 16)
+5) Gravel Road (Splat; remapped to 14)
+6) Other Asphalt (Splat; remapped to 16)
 7) Desert Ground (Splat, Biome)
 
-8) Destroyed Ground (Biome) => same as 23
-9) Dirt Ground (Splat) => same as 13
+8) Destroyed Ground (remapped to 23)
+9) Dirt Ground (Splat; remapped to 13)
 10) Burnt Ground (Splat, Biome)
 11) Desert Blend A (Biome)
 
-12) Desert Blend B (Biome) // unaddressable
+12) Desert Blend B (Biome)
 13) Dirt Ground (Voxel)
 14) Gravel Road (Voxel)
 15) Coal Ore (Voxel)
@@ -159,15 +142,25 @@ vertex configuration (ores etc.).
 22) Lead Ore (Voxel)
 23) Destroyed Ground (Voxel)
 
-24 - 27) custom slots
-28 - 31) custom slots
+24 - 31) Custom slots
+
+##### Per-texture blending and topsoil
+
+`microsplat-texture` properties control `BlendWeight`, `CurveWeight`,
+`TessDisplacementOffset`, `TessDisplacementStrength` and
+`TessDisplacementUpBias`. `TopSoilVoxel` and `TopSoilBiome` each contain
+weights for intact and broken topsoil, in that order. Explicit
+`SplatUVScale` and `SplatUVOffset` overrides are preserved.
+
+Custom voxels use a single texture index in this workflow; multiple texture
+entries and raw color/UV attributes are no longer supported.
 
 ##### What are Biome Layers
 
 Biome layers are a core concept of MicroSplat shader you will need to
-understand in order to create you own custom biome configs. Here it can
-help if you first try the free MicroSplat in unity directly. The concepts
-should transfer 1to1 to the required xml config that you will need to
+understand in order to create your own custom biome configs. Here it can
+help if you first try the free MicroSplat in Unity directly. The concepts
+should transfer 1to1 to the required XML config that you will need to
 provide to this mod for best results. Check the video tutorial for
 MicroSplat Procedural rendering to get an initial idea how it works.
 
@@ -183,9 +176,9 @@ most weighted layers and passes them on to be rendered.
 
 Each biome layer has 8 parameters that determine for which biome that
 layer should be considered. Those are internally stored as 2 `Vector4`
-objects, which correspond directly to `splat3.png` and `splat4.png`.
+objects, corresponding to the two generated biome-mask textures.
 
-E.g. to enable a biome layer for biome 6 (splat4 green channel):
+E.g. to enable a biome layer for biome 6 (second biome mask, green channel):
 
 ```xml
     <property name="biome-weight-6" value="1.0"/>
@@ -346,8 +339,12 @@ just how the shader works and certainly a good tradeoff for performance.
 - Fix shader asset paths so terrain tessellation shaders load
 - Apply tessellation quality to the active Uber shader parameters
 - Configure biome-mask curve softness for terrain blending
+- Initialize per-texture curve and blend weight defaults
 - Add configurable texture blending, displacement and UV overrides
+- Implement voxel/topsoil encoding, road remapping and terrain defaults
 - Add graphics quality variants, terrain anti-tiling and tessellation controls
+- Fix adjacent-chunk topsoil invalidation when changing terrain blocks
+- Preserve road terrain beneath decorations that block further decoration
 - Add height analysis, shader keyword diagnostics and in-place shader toggling
 
 ### Version 1.0.3

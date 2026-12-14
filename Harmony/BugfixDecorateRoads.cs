@@ -7,7 +7,7 @@ public class BugfixDecorateRoads
     // ####################################################################
 
     // When Cars are spawned as decoration over roads, some blocks underneath
-    // are not properly setup, e.g. it shows as `terrForrest` instead of 
+    // are not properly setup, e.g. it shows as `terrForrest` instead of
     // `terrAsphalt`, since multi-dim decorations will prematurely
     // mark upcoming blocks as `EnumDecoAllowedSize.NoBigNoSmall`.
 
@@ -171,4 +171,3 @@ public class BugfixDecorateRoads
     // ####################################################################
 
 }
-

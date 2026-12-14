@@ -56,7 +56,7 @@ public static class HarmonyMicroSplatVoxels
                 default:
                     Log.Out("Unknown Voxel ID {0}", texID);
                     return -1;
-            }   
+            }
         }
 
         static int RemapFromSplat(int texID, ref bool remapped)
