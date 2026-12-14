@@ -215,6 +215,12 @@ public class OcbMicroSplat : IModApi
             // Free two slots for use by new custom biomes
             if (layer.textureIndex == 1) layer.textureIndex = 19;
             else if (layer.textureIndex == 3) layer.textureIndex = 20;
+            // These are mapped directly in the shader code
+            else if (layer.textureIndex == 4) layer.textureIndex = 16;
+            else if (layer.textureIndex == 6) layer.textureIndex = 16;
+            else if (layer.textureIndex == 5) layer.textureIndex = 14;
+            else if (layer.textureIndex == 8) layer.textureIndex = 23;
+            else if (layer.textureIndex == 9) layer.textureIndex = 13;
             var cfg = Config.GetTextureConfig($"microsplat{layer.textureIndex}");
             if (cfg != null) cfg.IsUsedByBiome = true;
         }
@@ -268,8 +274,8 @@ public class OcbMicroSplat : IModApi
             // As index below 12 can not be addressed by voxels via UVs
             if (texture.IsUsedByVoxel || texture.IsUsedByBiome)
             {
-                // Push textures used by voxels above slot 15
-                int min = texture.IsUsedByVoxel ? 16 : 0;
+                // Push textures used by voxels above slot 2
+                int min = texture.IsUsedByVoxel ? 2 : 0;
                 texture.SlotIdx = GetFreeSlot(occupied, min);
                 if (texture.SlotIdx == -1) throw new Exception(
                     "No more free slots in MicroSplat array");
