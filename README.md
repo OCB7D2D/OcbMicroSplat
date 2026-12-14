@@ -264,6 +264,11 @@ just how the shader works and certainly a good tradeoff for performance.
 
 ## Changelog
 
+### Version 1.0.3
+
+- Update for 7D2D V2.6 stable
+- Fix biome blending regression
+
 ### Version 1.0.2
 
 - Recompile for 7D2D V2.5 experimental
