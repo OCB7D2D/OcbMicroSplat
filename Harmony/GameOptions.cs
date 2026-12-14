@@ -206,13 +206,13 @@ public class GameOptions
             }
             switch (GamePrefs.GetInt(EnumGamePrefs.OptionsGfxQualityPreset))
             {
-                case 1: PlayerPrefs.SetInt("TerrainParallax", 1); break;
-                case 2: PlayerPrefs.SetInt("TerrainParallax", 1); break;
-                case 3: PlayerPrefs.SetInt("TerrainParallax", 2); break;
-                case 4: PlayerPrefs.SetInt("TerrainParallax", 2); break;
-                default: PlayerPrefs.SetInt("TerrainParallax", 1); break;
+                case 1: PlayerPrefs.SetInt("TerrainAntiTiling", 1); break;
+                case 2: PlayerPrefs.SetInt("TerrainAntiTiling", 1); break;
+                case 3: PlayerPrefs.SetInt("TerrainAntiTiling", 2); break;
+                case 4: PlayerPrefs.SetInt("TerrainAntiTiling", 2); break;
+                default: PlayerPrefs.SetInt("TerrainAntiTiling", 1); break;
             }
         }
     }
-    
+
 }
