@@ -13,40 +13,56 @@ public class TessellationOption
         if (MeshDescription.meshes.Length < MeshDescription.MESH_TERRAIN) return;
         var mesh = MeshDescription.meshes[MeshDescription.MESH_TERRAIN];
         // Set tessellation options according to game settings
+        float edgeLength;
+        float tessFactor;
         switch (PlayerPrefs.GetInt("TerrainTessellation"))
         {
-            // _Tess = edgeLength
-            // _Phong = move to bary
             case 1: // Lowest
-                mesh.material.SetFloat("_Tess", 128.0f);
-                mesh.materialDistant.SetFloat("_Tess", 128.0f);
+                edgeLength = 128.0f;
+                tessFactor = 2.0f;
                 break;
             case 2: // Low
-                mesh.material.SetFloat("_Tess", 96.0f);
-                mesh.materialDistant.SetFloat("_Tess", 96.0f);
+                edgeLength = 96.0f;
+                tessFactor = 2.666667f;
                 break;
             case 3: // Medium
-                mesh.material.SetFloat("_Tess", 64.0f);
-                mesh.materialDistant.SetFloat("_Tess", 64.0f);
+                edgeLength = 64.0f;
+                tessFactor = 4.0f;
                 break;
             case 4: // High
-                mesh.material.SetFloat("_Tess", 32.0f);
-                mesh.materialDistant.SetFloat("_Tess", 32.0f);
+                edgeLength = 32.0f;
+                tessFactor = 8.0f;
                 break;
             case 5: // Ultra
-                mesh.material.SetFloat("_Tess", 16.0f);
-                mesh.materialDistant.SetFloat("_Tess", 16.0f);
+                edgeLength = 16.0f;
+                tessFactor = 16.0f;
                 break;
             case 6: // Ultra+
-                mesh.material.SetFloat("_Tess", 8.0f);
-                mesh.materialDistant.SetFloat("_Tess", 8.0f);
+                edgeLength = 8.0f;
+                tessFactor = 32.0f;
                 break;
             default:
-                mesh.material.SetFloat("_Tess", 256.0f);
-                mesh.materialDistant.SetFloat("_Tess", 256.0f);
+                edgeLength = 256.0f;
+                tessFactor = 1.0f;
                 break;
         }
-        mesh.material.SetFloat("_Phong", 0.725f);
+        SetTessellation(mesh.material, edgeLength, tessFactor);
+        SetTessellation(mesh.materialDistant, edgeLength, tessFactor);
+    }
+
+    static void SetTessellation(Material material, float edgeLength, float tessFactor)
+    {
+        if (material == null) return;
+        if (material.HasProperty("_Tess")) material.SetFloat("_Tess", edgeLength);
+        if (material.HasProperty("_Phong")) material.SetFloat("_Phong", 0.725f);
+        if (material.HasProperty("_TessParams1"))
+        {
+            Vector4 parameters = material.GetVector("_TessParams1");
+            parameters.x = tessFactor;
+            material.SetVector("_TessParams1", parameters);
+        }
+        if (material.HasProperty("_TessPhongBias"))
+            material.SetFloat("_TessPhongBias", 0.725f);
     }
 
     // Our combo box (should only even have one)
