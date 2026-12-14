@@ -64,6 +64,7 @@ public class MicroSplatShader
 
     private float TriplanarContrast = 8;
     private Vector4 TriplanarUVScale = new Vector4(1, 1, 1, 1);
+    private float ProcBiomeCurveWeight = 0.5f;
 
     // ####################################################################
     // ####################################################################
@@ -179,8 +180,8 @@ public class MicroSplatShader
     {
         // Skip using our shader e.g. in prefab editor
         if (GameManager.IsSplatMapAvailable() == false) return;
-        // Try to load the shader assets (may load from platform specific asset bundle)
         Shader ShaderDetail = null; Shader ShaderDistant = null;
+        // Try to load the shader assets (may load from platform specific asset bundle)
         bool IsMetal = SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Metal;
         if (PlayerPrefs.GetInt("TerrainTessellation") > 0) {
             LoadAsset(IsMetal ? MetalShaderDetailTess : PathShaderDetailTess, ref ShaderDetail, false);
@@ -227,6 +228,8 @@ public class MicroSplatShader
         mat.SetVector("_DistanceNoiseScaleStrengthFade", DistanceNoiseScaleStrengthFade);
         mat.SetFloat("_TriplanarContrast", TriplanarContrast);
         mat.SetVector("_TriplanarUVScale", TriplanarUVScale);
+        if (mat.HasProperty("_ProcBiomeCurveWeight"))
+            mat.SetFloat("_ProcBiomeCurveWeight", ProcBiomeCurveWeight);
         var config = OcbMicroSplat.Config.MicroSplatWorldConfig;
         mat.SetInt("_PCLayerCount", config.BiomeLayers.Count);
         mat.SetVector("_TessParams2", TessParams2);
@@ -283,8 +286,6 @@ public class MicroSplatShader
         PathTexNoiseNormal1 = GetPath(props, "NoiseNormal1", "#@modfolder:Resources/OcbMicroSplat.unity3d?assets/OcbMicroSplat/microsplat_def_detail_normal_01");
         PathTexNoiseNormal2 = GetPath(props, "NoiseNormal2", "#@modfolder:Resources/OcbMicroSplat.unity3d?assets/OcbMicroSplat/microsplat_def_detail_normal_02");
         PathTexNoiseNormal3 = GetPath(props, "NoiseNormal3", "#@modfolder:Resources/OcbMicroSplat.unity3d?assets/OcbMicroSplat/microsplat_def_detail_normal_03");
-        // ParseVector4(props, "TessParams1", ref TessParams1);
-        ParseVector4(props, "TessParams2", ref TessParams2);
         props.ParseVec("NoiseHeightData", ref NoiseHeightData);
         props.ParseVec("WorldHeightRange", ref WorldHeightRange);
         props.ParseVec("NoiseNormal1Params", ref NoiseNormal1Params);
@@ -298,6 +299,8 @@ public class MicroSplatShader
         props.ParseFloat("DistanceResampleMaterialStrength", ref DistanceResampleMaterialStrength);
         props.ParseFloat("TriplanarContrast", ref TriplanarContrast);
         ParseVector4(props, "TriplanarUVScale", ref TriplanarUVScale);
+        props.ParseFloat("ProcBiomeCurveWeight", ref ProcBiomeCurveWeight);
+        ParseVector4(props, "TessParams2", ref TessParams2);
         props.ParseFloat("TessPhongBias", ref TessPhongBias);
         props.ParseFloat("RecalcNormals", ref RecalcNormals);
     }

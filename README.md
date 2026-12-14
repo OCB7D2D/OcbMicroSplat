@@ -335,6 +335,8 @@ just how the shader works and certainly a good tradeoff for performance.
 ### Unreleased
 
 - Fix shader asset paths so terrain tessellation shaders load
+- Apply tessellation quality to the active Uber shader parameters
+- Configure biome-mask curve softness for terrain blending
 
 ### Version 1.0.3
 
