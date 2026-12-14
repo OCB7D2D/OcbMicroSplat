@@ -102,6 +102,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Harmony\BugfixChangeBlocks.cs" />
+    <Compile Include="Harmony\BugfixDecorateRoads.cs" />
     <Compile Include="Harmony\FixMeshGeneratorNormals.cs" />
     <Compile Include="Harmony\MicroSplatBiomeColors.cs" />
     <Compile Include="Harmony\MicroSplatCmd.cs" />
