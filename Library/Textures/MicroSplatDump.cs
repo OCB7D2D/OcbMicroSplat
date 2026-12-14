@@ -85,6 +85,13 @@ public static class MicroSplatDump
 
     // ####################################################################
     // ####################################################################
+    static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainPropTex =
+        new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msPropTex");
+    static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainProcCurveTex =
+        new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msProcCurveTex");
+    static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainProcParamTex =
+        new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msProcParamTex");
+
 
     public static void DumpSplatMaps()
     {
@@ -110,11 +117,11 @@ public static class MicroSplatDump
                     cpr.splats[i], true, ExtractAlphaChannel);
             }
         }
-        if (VoxelMeshTerrain.msPropTex is Texture2D msPropTex)
+        if (VoxelMeshTerrainPropTex.Get(null) is Texture2D msPropTex)
             DumpTexure(string.Format("{0}/mesh.prop.png", path), msPropTex);
-        if (VoxelMeshTerrain.msProcCurveTex is Texture2D msProcCurveTex)
+        if (VoxelMeshTerrainProcCurveTex.Get(null) is Texture2D msProcCurveTex)
             DumpTexure(string.Format("{0}/mesh.proc.curve.png", path), msProcCurveTex);
-        if (VoxelMeshTerrain.msProcParamTex is Texture2D msProcParamTex)
+        if (VoxelMeshTerrainProcParamTex.Get(null) is Texture2D msProcParamTex)
             DumpTexure(string.Format("{0}/mesh.proc.param.png", path), msProcParamTex);
     }
 

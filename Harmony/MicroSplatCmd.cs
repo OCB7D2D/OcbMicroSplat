@@ -111,6 +111,16 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
         return $"missing {name}";
     }
 
+    static readonly HarmonyFieldProxy<MicroSplatPropData> VoxelMeshTerrainPropData =
+        new HarmonyFieldProxy<MicroSplatPropData>(typeof(VoxelMeshTerrain), "msPropData");
+    static readonly HarmonyFieldProxy<MicroSplatProceduralTextureConfig> VoxelMeshTerrainProcData =
+        new HarmonyFieldProxy<MicroSplatProceduralTextureConfig>(typeof(VoxelMeshTerrain), "msProcData");
+
+    static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainProcCurveTex =
+        new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msProcCurveTex");
+    static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainProcParamTex =
+        new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msProcParamTex");
+
     public float GetValue(MicroSplatPropData prop, int textureIndex, MicroSplatPropData.PerTexFloat channel)
     {
         int y = (int)((double)channel / 4.0);
@@ -190,7 +200,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     DumpeShaderConfig(mesh.material);
                     return;
                 case "layers":
-                    if (VoxelMeshTerrain.msProcData is MicroSplatProceduralTextureConfig cfg)
+                    if (VoxelMeshTerrainProcData.Get(null) is MicroSplatProceduralTextureConfig cfg)
                     {
                         for (int i = 0; i < cfg.layers.Count; i++)
                         {
@@ -216,11 +226,14 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     }
                     return;
                 case "off":
-                    VoxelMeshTerrain.InitMicroSplat();
+                    AccessTools.Method(typeof(VoxelMeshTerrain),
+                        "InitMicroSplat").Invoke(null, null);
                     string textureAtlasClass = mesh.TextureAtlasClass;
                     Type type = Type.GetType(textureAtlasClass + ",Assembly-CSharp");
                     TextureAtlas instance = (TextureAtlas)Activator.CreateInstance(type);
-                    var meshDescCol = WorldStaticData.meshDescCol;
+                    HarmonyFieldProxy<MeshDescriptionCollection> Collection = new HarmonyFieldProxy
+                        <MeshDescriptionCollection>(typeof(WorldStaticData), "meshDescCol");
+                    var meshDescCol = Collection.Get(null);
                     instance.LoadTextureAtlas(MeshDescription.MESH_TERRAIN, meshDescCol, true);
                     mesh.Init(MeshDescription.MESH_TERRAIN, instance);
                     LoadManager.AddressableRequestTask<Material> assetRequestTask = LoadManager.
@@ -238,11 +251,11 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     return;
                 case "on":
                     OcbMicroSplat.Config.TerrainShaderConfig.LoadTerrainShaders(mesh);
-                    var data = VoxelMeshTerrain.msProcData;
+                    var data = VoxelMeshTerrainProcData.Get(null);
                     var curveTex = data.GetCurveTexture();
                     var paramTex = data.GetParamTexture();
-                    VoxelMeshTerrain.msProcCurveTex = curveTex;
-                    VoxelMeshTerrain.msProcParamTex = paramTex;
+                    VoxelMeshTerrainProcCurveTex.Set(null, curveTex);
+                    VoxelMeshTerrainProcParamTex.Set(null, paramTex);
                     mesh.material.SetTexture("_ProcTexCurves", curveTex);
                     mesh.material.SetTexture("_ProcTexParams", paramTex);
                     mesh.materialDistant.SetTexture("_ProcTexCurves", curveTex);
@@ -256,8 +269,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
             {
                 case "prop":
                     var slot = int.Parse(_params[1]);
-
-                    MicroSplatPropData prop = VoxelMeshTerrain.msPropData;
+                    MicroSplatPropData prop = VoxelMeshTerrainPropData.Get(null);
                     foreach (PerTexFloat channel in Enum.GetValues(typeof(MicroSplatPropData.PerTexFloat)))
                     {
                         Log.Out(" {0} => {1}", channel, GetValue(prop, slot, channel));
@@ -265,7 +277,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     return;
                 case "layer":
                     var idx = int.Parse(_params[1]);
-                    var data = VoxelMeshTerrain.msProcData;
+                    var data = VoxelMeshTerrainProcData.Get(null);
                     var layer = data.layers[idx];
                     Log.Out("<property name=\"weight\" value=\"{0}\"/>", layer.weight);
                     Log.Out("<property name=\"biome-weights-a\" value=\"{0}\"/>", CleanList(layer.biomeWeights));
@@ -314,7 +326,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
             switch (_params[0])
             {
                 case "prop":
-                    MicroSplatPropData prop = VoxelMeshTerrain.msPropData;
+                    MicroSplatPropData prop = VoxelMeshTerrainPropData.Get(null);
                     for (int i = 0; i < 32; i += 1)
                     {
                         prop.SetValue(i, (PerTexFloat)int.Parse(_params[1]), float.Parse(_params[2]));
@@ -358,7 +370,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     return;
                 case "layer":
                     var idx = int.Parse(_params[1]);
-                    var data = VoxelMeshTerrain.msProcData;
+                    var data = VoxelMeshTerrainProcData.Get(null);
                     var layer = data.layers[idx];
                     switch (_params[2])
                     {
@@ -392,8 +404,8 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     var paramTex = data.GetParamTexture();
                     //MicroSplatBiome._msProcCurveTex = curveTex;
                     //MicroSplatBiome._msProcParamTex = paramTex;
-                    VoxelMeshTerrain.msProcCurveTex = curveTex;
-                    VoxelMeshTerrain.msProcParamTex = paramTex;
+                    VoxelMeshTerrainProcCurveTex.Set(null, curveTex);
+                    VoxelMeshTerrainProcParamTex.Set(null, paramTex);
                     mesh.material.SetTexture("_ProcTexCurves", curveTex);
                     mesh.material.SetTexture("_ProcTexParams", paramTex);
                     mesh.materialDistant.SetTexture("_ProcTexCurves", curveTex);
