@@ -89,6 +89,8 @@ public class MicroSplatTexture
         if (config == null) return;
         SplatUVScale = config.SplatUVScale;
         SplatUVOffset = config.SplatUVOffset;
+        HasSplatUVScale = config.HasSplatUVScale;
+        HasSplatUVOffset = config.HasSplatUVOffset;
         TessDisplacementUpBias = config.TessDisplacementUpBias;
         TessDisplacementOffset = config.TessDisplacementOffset;
         TessDisplacementStrength = config.TessDisplacementStrength;
