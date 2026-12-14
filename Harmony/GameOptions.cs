@@ -40,7 +40,7 @@ public class GameOptions
     public static void ApplyTerrainOptions()
     {
         if (GameManager.IsDedicatedServer) return; // Nothing to do here
-        if (MeshDescription.meshes.Length < MeshDescription.MESH_TERRAIN) return;
+        if (MeshDescription.meshes.Length <= MeshDescription.MESH_TERRAIN) return;
         var mesh = MeshDescription.meshes[MeshDescription.MESH_TERRAIN];
         // Setup the two different material types
         mesh.material.EnableKeyword("_VERTEX7D2D");
