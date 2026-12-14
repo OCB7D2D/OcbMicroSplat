@@ -1,4 +1,4 @@
-# OCB MicroSplat Shader Mod - 7 Days to Die (V2.5) Addon
+# OCB MicroSplat Shader Mod - 7 Days to Die (V2.6) Addon
 
 Replacing vanilla terrain MicroSplat shader with an improved version.
 
@@ -334,8 +334,10 @@ just how the shader works and certainly a good tradeoff for performance.
 
 ## Changelog
 
-### Unreleased
+### Version 1.1.0
 
+- Package the rebuilt mod DLL and terrain shader bundles for 7D2D V2.6
+- Implement mod-compatible vertex blending for 24, 28 and 32 textures
 - Fix shader asset paths so terrain tessellation shaders load
 - Apply tessellation quality to the active Uber shader parameters
 - Configure biome-mask curve softness for terrain blending
