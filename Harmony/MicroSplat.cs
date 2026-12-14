@@ -16,6 +16,13 @@ public class OcbMicroSplat : IModApi
     public static string DecalBundlePath;
     public static string DecalShaderBundle;
 
+    private static void SetupBlendDefaults(int index)
+    {
+        // Per-texture property row 19 stores curve weight in R and blend weight in A.
+        msPropData.SetValue(index, (PerTexFloat)(4 * 19), 0.5f);
+        msPropData.SetValue(index, (PerTexFloat)(4 * 19 + 3), 1.0f);
+    }
+
     // ####################################################################
     // ####################################################################
 
@@ -266,6 +273,7 @@ public class OcbMicroSplat : IModApi
                 msPropData.SetValue(texture.SlotIdx,
                     PerTexVector2.SplatUVOffset,
                     texture.SplatUVOffset);
+                SetupBlendDefaults(texture.SlotIdx);
                 // msPropData.SetValue(texture.SlotIdx,
                 //     PerTexFloat.Metallic,
                 //     texture.Metallic);
@@ -308,6 +316,7 @@ public class OcbMicroSplat : IModApi
             msPropData.SetValue(texture.SlotIdx,
                 PerTexVector2.SplatUVOffset,
                 texture.SplatUVOffset);
+            SetupBlendDefaults(texture.SlotIdx);
             // msPropData.SetValue(texture.SlotIdx,
             //     PerTexFloat.Metallic,
             //     texture.Metallic);
