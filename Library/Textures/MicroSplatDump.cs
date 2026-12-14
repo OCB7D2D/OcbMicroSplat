@@ -1,5 +1,4 @@
-﻿using System;
-using System.IO;
+﻿using System.IO;
 using UnityEngine;
 using static OcbTextureDumper;
 
@@ -85,13 +84,13 @@ public static class MicroSplatDump
 
     // ####################################################################
     // ####################################################################
+
     static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainPropTex =
         new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msPropTex");
     static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainProcCurveTex =
         new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msProcCurveTex");
     static readonly HarmonyFieldProxy<Texture2D> VoxelMeshTerrainProcParamTex =
         new HarmonyFieldProxy<Texture2D>(typeof(VoxelMeshTerrain), "msProcParamTex");
-
 
     public static void DumpSplatMaps()
     {
@@ -125,27 +124,22 @@ public static class MicroSplatDump
             DumpTexure(string.Format("{0}/mesh.proc.param.png", path), msProcParamTex);
     }
 
-    // ####################################################################
-    // ####################################################################
-
     public static void HeightAnalyize()
     {
         var mesh = MeshDescription.meshes[MeshDescription.MESH_TERRAIN];
-        TextureAtlas atlas = mesh.textureAtlas;
-        if (mesh.TexDiffuse is Texture2DArray t2diff)
+        if (mesh.TexDiffuse is Texture2DArray diffuse)
         {
-            for (int i = 0; i < t2diff.depth; i++)
+            for (int i = 0; i < diffuse.depth; i++)
             {
-                Texture2D tex = OcbTextureUtils.TextureFromGPU(t2diff, i, true);
-                Color[] pixels = tex.GetPixels(0);
-                float sum = 0; foreach (Color col in pixels) sum += col.a;
-                Array.Sort(pixels, (Color c1, Color c2) => c1.a.CompareTo(c2.a));
+                Texture2D texture = OcbTextureUtils.TextureFromGPU(diffuse, i, true);
+                Color[] pixels = texture.GetPixels(0);
+                float sum = 0;
+                foreach (Color pixel in pixels) sum += pixel.a;
+                System.Array.Sort(pixels, (Color first, Color second) => first.a.CompareTo(second.a));
                 Log.Out("{0} Height Median => {1}", i, pixels[pixels.Length / 2].a);
                 Log.Out("{0} Height Average => {1}", i, sum / pixels.Length);
+                UnityEngine.Object.Destroy(texture);
             }
-            // DumpTexure(
-            //     string.Format("{0}/array.{1}.height.png", path, i),
-            //     t2diff, i, true, ExtractHeightFromAlbedoTexture);
         }
     }
 

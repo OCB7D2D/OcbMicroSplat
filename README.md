@@ -191,6 +191,15 @@ E.g. to enable a biome layer for biome 6 (splat4 green channel):
     <property name="biome-weight-6" value="1.0"/>
 ```
 
+### Runtime diagnostics
+
+- `msplat shader`: inspect terrain shader and displacement settings.
+- `msplat heightanalyze`: log median and average height for each texture.
+- `msplat kwdon <keyword>` / `msplat kwdoff <keyword>`: toggle a keyword
+  on both near and distant terrain materials.
+- `msplat on` / `msplat off`: switch custom terrain shaders without
+  replacing the terrain material instances.
+
 ### Patching MicroSplat texture 2d array
 
 Each biome layer references a specific texture in the texture array.
@@ -339,6 +348,7 @@ just how the shader works and certainly a good tradeoff for performance.
 - Configure biome-mask curve softness for terrain blending
 - Add configurable texture blending, displacement and UV overrides
 - Add graphics quality variants, terrain anti-tiling and tessellation controls
+- Add height analysis, shader keyword diagnostics and in-place shader toggling
 
 ### Version 1.0.3
 

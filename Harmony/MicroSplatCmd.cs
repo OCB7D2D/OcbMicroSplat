@@ -151,10 +151,10 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
         if (mat.HasVector("_DistanceNoiseScaleStrengthFade")) Log.Out("DistanceNoiseScaleStrengthFade: {0}", mat.GetVector("_DistanceNoiseScaleStrengthFade"));
         if (mat.HasFloat("_TriplanarContrast")) Log.Out("TriplanarContrast: {0}", mat.GetFloat("_TriplanarContrast"));
         if (mat.HasVector("_TriplanarUVScale")) Log.Out("TriplanarUVScale: {0}", mat.GetVector("_TriplanarUVScale"));
-        // if (mat.HasVector("_TessParams1")) Log.Out("TessParams1: {0}", mat.GetVector("_TessParams1"));
+        if (mat.HasVector("_TessParams1")) Log.Out("TessParams1: {0}", mat.GetVector("_TessParams1"));
         if (mat.HasVector("_TessParams2")) Log.Out("TessParams2: {0}", mat.GetVector("_TessParams2"));
-        if (mat.HasVector("_TessPhongBias")) Log.Out("TessPhongBias: {0}", mat.GetVector("_TessPhongBias"));
-        if (mat.HasVector("_RecalcNormals")) Log.Out("RecalcNormals: {0}", mat.GetVector("_RecalcNormals"));
+        if (mat.HasFloat("_TessPhongBias")) Log.Out("TessPhongBias: {0}", mat.GetFloat("_TessPhongBias"));
+        if (mat.HasFloat("_RecalcNormals")) Log.Out("RecalcNormals: {0}", mat.GetFloat("_RecalcNormals"));
     }
 
     private static string CleanList(object val)
@@ -239,7 +239,7 @@ public class OcbMicroSplatCmd : ConsoleCmdAbstract
                     LoadManager.AddressableRequestTask<Material> assetRequestTask = LoadManager.
                         LoadAssetFromAddressables<Material>("TerrainTextures",
                         "Microsplat/MicroSplatTerrainInGame.mat", _loadSync: true);
-                    var material = UnityEngine.Object.Instantiate(assetRequestTask.Asset);
+                    var material = assetRequestTask.Asset;
                     mesh.materials[0].shader = material.shader;
                     mesh.materials[0].name = "Near Terrain";
                     mesh.materials[0].SetFloat("_ShaderMode", 2f);
